@@ -77,6 +77,19 @@
           default = buildRazorDlls;
         };
         
+        # Formatter for `nix fmt`
+        formatter = pkgs.nixpkgs-fmt;
+        
+        # Checks for `nix flake check`
+        checks = {
+          format = pkgs.runCommand "check-nix-format" {
+            buildInputs = [ pkgs.nixpkgs-fmt ];
+          } ''
+            nixpkgs-fmt --check ${./.}
+            mkdir $out
+          '';
+        };
+        
         devShells.default = pkgs.mkShell {
           name = "zed-razor-dev";
           

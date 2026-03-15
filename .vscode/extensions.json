@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "rust-lang.rust-analyzer",
+    "tamasfe.even-better-toml",
+    "jnoortheen.nix-ide",
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.vscode-dotnet-runtime",
+    "esbenp.prettier-vscode",
+    "editorconfig.editorconfig"
+  ]
+}
