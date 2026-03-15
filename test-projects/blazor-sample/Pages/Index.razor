@@ -1,0 +1,49 @@
+@page "/"
+@inject NavigationManager Navigation
+@inject IWeatherService WeatherService
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+<SurveyPrompt Title="How is Blazor working for you?" />
+
+@* Razor comment example *@
+@code {
+    private string _message = "Welcome!";
+    private int _counter = 0;
+    
+    private void IncrementCounter()
+    {
+        _counter++;
+    }
+}
+
+@functions {
+    private void ShowAlert(string message)
+    {
+        // This would show an alert in a real app
+    }
+}
+
+<p>Current count: @_counter</p>
+
+<button class="btn btn-primary" @onclick="IncrementCounter">
+    Click me
+</button>
+
+@if (_counter > 10)
+{
+    <p class="text-success">You've clicked more than 10 times!</p>
+}
+
+@(
+    _counter switch
+    {
+        < 5 => "Keep clicking!",
+        < 10 => "Almost there!",
+        _ => "You made it!"
+    }
+)
