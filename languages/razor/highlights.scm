@@ -1,7 +1,7 @@
 ; Razor highlights.scm for Zed
 ; Syntax highlighting queries for Razor files
 
-; Directives - keywords that start with @
+; Directive keywords
 [
   "page"
   "inject"
@@ -20,104 +20,149 @@
   "static"
 ] @keyword
 
-; Razor comment: @* ... *@
+; Control structure keywords
+[
+  "if"
+  "else"
+  "foreach"
+  "for"
+  "while"
+  "switch"
+  "case"
+  "default"
+  "using"
+  "try"
+  "catch"
+  "finally"
+  "lock"
+  "in"
+] @keyword.control
+
+; Razor comment
 (razor_comment) @comment
 
-; The @ symbol for expressions and blocks
-(inline_expression
-  "@" @punctuation.special
-)
+; @ symbol
+(code_block "@" @punctuation.special)
+(inline_expression "@" @punctuation.special)
+(explicit_expression "@" @punctuation.special)
+(directive "@" @punctuation.special)
+(control_structure "@" @punctuation.special)
 
-(explicit_expression
-  "@" @punctuation.special
-)
+; Brackets and braces
+[
+  "{"
+  "}"
+  "("
+  ")"
+  "["
+  "]"
+] @punctuation.bracket
 
-(code_block
-  "@" @punctuation.special
-)
-
-(directive
-  "@" @punctuation.special
-)
-
-; Code block braces
-(code_block
-  "{" @punctuation.bracket
-  "}" @punctuation.bracket
-)
-
-; C# type references
+; C# types
 (csharp_type) @type
-
-; C# identifiers
 (csharp_identifier) @variable
 
-; HTML tag names
+; Directives with fields
+(page_directive
+  route: (string_literal) @string.special.path)
+
+(inject_directive
+  type: (csharp_type) @type
+  name: (csharp_identifier) @variable)
+
+(model_directive
+  type: (csharp_type) @type)
+
+(implements_directive
+  type: (csharp_type) @type)
+
+(inherits_directive
+  type: (csharp_type) @type)
+
+(layout_directive
+  path: (string_literal) @string.special.path)
+
+(namespace_directive
+  name: (identifier_path) @namespace)
+
+; Code/functions blocks
+(code_directive
+  "code" @keyword
+  "{" @punctuation.bracket
+  "}" @punctuation.bracket)
+
+(functions_directive
+  "functions" @keyword
+  "{" @punctuation.bracket
+  "}" @punctuation.bracket)
+
+; HTML elements
 (tag_name) @tag
 
 ; HTML attributes
-(attribute_name) @property
+(attribute_name) @attribute
 
 ; HTML attribute values
 (attribute_value) @string
 
-; String attribute values
-(attribute_value
-  "\"" @punctuation.bracket
-  . 
-  _
-  . 
-  "\"" @punctuation.bracket
-)
+; String literals
+(string_literal) @string
 
-; Directive values (like @page "/about")
-(directive_value) @string.special.path
+; Text content
+(text) @none
 
 ; HTML element brackets
-[
-  "<"
-  ">"
-  "</"
-  "/>"
-] @punctuation.bracket
+(normal_element
+  open_tag: (start_tag
+    "<" @punctuation.bracket
+    ">" @punctuation.bracket)
+  close_tag: (end_tag
+    "</" @punctuation.bracket
+    ">" @punctuation.bracket))
 
-; Equals sign in attributes
+(self_closing_element
+  "<" @punctuation.bracket
+  "/>" @punctuation.bracket)
+
+; Equals sign
 "=" @operator
 
-; Parentheses in explicit expressions
-(explicit_expression
-  "(" @punctuation.bracket
-  ")" @punctuation.bracket
-)
+; Control structures
+(if_statement
+  "if" @keyword.control
+  condition: (csharp_expression_content) @none)
 
-; Inject directive - highlight type and name
-(inject_directive
-  "inject" @keyword
-  (csharp_type) @type
-  (csharp_identifier) @variable
-)
+(foreach_statement
+  "foreach" @keyword.control
+  item: (csharp_identifier) @variable
+  collection: (csharp_expression_content) @none)
 
-; Page directive
-(page_directive
-  "page" @keyword
-)
+(for_statement
+  "for" @keyword.control)
 
-; Model directive
-(model_directive
-  "model" @keyword
-  (csharp_type) @type
-)
+(while_statement
+  "while" @keyword.control)
 
-; Code directive
-(code_directive
-  "code" @keyword
-  "{" @punctuation.bracket
-  "}" @punctuation.bracket
-)
+(switch_statement
+  "switch" @keyword.control)
 
-; Functions directive
-(functions_directive
-  "functions" @keyword
-  "{" @punctuation.bracket
-  "}" @punctuation.bracket
-)
+; Method calls
+(method_call
+  (csharp_identifier) @function.method)
+
+; Member access
+(member_access
+  "." @punctuation.delimiter)
+
+; Razor directive attributes (@bind, @on, @ref, @key, @attributes)
+(razor_directive_attribute
+  directive: _ @keyword
+  suffix: (identifier) @property
+  modifier: (identifier) @property.special)
+
+(razor_directive_attribute
+  value: (attribute_value) @variable)
+
+; Standard attributes
+(standard_attribute
+  name: (attribute_name) @attribute)

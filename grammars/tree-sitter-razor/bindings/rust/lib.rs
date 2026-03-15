@@ -41,7 +41,12 @@ pub const LANGUAGE: LanguageFn = unsafe { tree_sitter_razor };
 /// The content of the [`node-types.json`][] file for this grammar.
 ///
 /// [`node-types.json`]: https://tree-sitter.github.io/tree-sitter/using-parsers/6-static-node-types#node-types-json
+#[cfg(feature = "node-types")]
 pub const NODE_TYPES: &str = include_str!("../../src/node-types.json");
+
+/// Empty node types when feature is not enabled.
+#[cfg(not(feature = "node-types"))]
+pub const NODE_TYPES: &str = "";
 
 /// The content of the [`highlights.scm`][] file for this grammar.
 ///

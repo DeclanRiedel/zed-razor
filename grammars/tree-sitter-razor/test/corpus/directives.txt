@@ -1,5 +1,5 @@
 ================================================================================
-Simple directive
+Simple page directive
 ================================================================================
 
 @page "/"
@@ -9,7 +9,7 @@ Simple directive
 (document
   (directive
     (page_directive
-      (directive_value))))
+      route: (string_literal))))
 
 ================================================================================
 Inject directive
@@ -22,8 +22,43 @@ Inject directive
 (document
   (directive
     (inject_directive
-      (csharp_type)
-      (csharp_identifier))))
+      type: (csharp_type
+        (csharp_identifier))
+      name: (csharp_identifier))))
+
+================================================================================
+Inject directive with generic type
+================================================================================
+
+@inject ILogger<WeatherService> Logger
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (inject_directive
+      type: (csharp_type
+        (csharp_identifier)
+        (generic_args
+          (csharp_type
+            (csharp_identifier))))
+      name: (csharp_identifier))))
+
+================================================================================
+Using directive
+================================================================================
+
+@using System.Collections.Generic
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (using_directive
+      namespace: (identifier_path
+        (csharp_identifier)
+        (csharp_identifier)
+        (csharp_identifier)))))
 
 ================================================================================
 Code block
@@ -36,8 +71,8 @@ Code block
 --------------------------------------------------------------------------------
 
 (document
-  (code_block
-    (csharp_statement)))
+  (code_directive
+    body: (csharp_block_content)))
 
 ================================================================================
 Functions block
@@ -50,9 +85,8 @@ Functions block
 --------------------------------------------------------------------------------
 
 (document
-  (directive
-    (functions_directive
-      (csharp_statement))))
+  (functions_directive
+    body: (csharp_block_content)))
 
 ================================================================================
 Razor comment
@@ -66,7 +100,7 @@ Razor comment
   (razor_comment))
 
 ================================================================================
-Inline expression
+Inline expression - identifier
 ================================================================================
 
 <p>@count</p>
@@ -75,15 +109,37 @@ Inline expression
 
 (document
   (markup
-    (element
-      (start_tag
-        (tag_name))
+    (normal_element
+      open_tag: (start_tag
+        name: (tag_name))
       (text)
       (inline_expression
-        (csharp_identifier))
+        identifier: (csharp_identifier))
       (text)
-      (end_tag
-        (tag_name)))))
+      close_tag: (end_tag
+        name: (tag_name)))))
+
+================================================================================
+Inline expression - member access
+================================================================================
+
+<p>@Model.Name</p>
+
+--------------------------------------------------------------------------------
+
+(document
+  (markup
+    (normal_element
+      open_tag: (start_tag
+        name: (tag_name))
+      (text)
+      (inline_expression
+        access: (member_access
+          (csharp_identifier)
+          (csharp_identifier)))
+      (text)
+      close_tag: (end_tag
+        name: (tag_name)))))
 
 ================================================================================
 Explicit expression
@@ -95,15 +151,15 @@ Explicit expression
 
 (document
   (markup
-    (element
-      (start_tag
-        (tag_name))
+    (normal_element
+      open_tag: (start_tag
+        name: (tag_name))
       (text)
       (explicit_expression
-        (csharp_expression))
+        expression: (csharp_expression_content))
       (text)
-      (end_tag
-        (tag_name)))))
+      close_tag: (end_tag
+        name: (tag_name)))))
 
 ================================================================================
 HTML element with attributes
@@ -115,17 +171,33 @@ HTML element with attributes
 
 (document
   (markup
-    (element
-      (start_tag
-        (tag_name)
-        (attribute
-          (attribute_name)
-          (attribute_value))
-        (attribute
-          (attribute_name)))
+    (normal_element
+      open_tag: (start_tag
+        name: (tag_name)
+        attribute: (attribute
+          name: (attribute_name)
+          value: (attribute_value))
+        attribute: (attribute
+          name: (attribute_name)))
       (text)
-      (end_tag
-        (tag_name)))))
+      close_tag: (end_tag
+        name: (tag_name)))))
+
+================================================================================
+Self-closing element
+================================================================================
+
+<input type="text" />
+
+--------------------------------------------------------------------------------
+
+(document
+  (markup
+    (self_closing_element
+      name: (tag_name)
+      attribute: (attribute
+        name: (attribute_name)
+        value: (attribute_value)))))
 
 ================================================================================
 Multiple directives
@@ -133,7 +205,6 @@ Multiple directives
 
 @page "/weather"
 @inject IWeatherService Service
-@attribute [Authorize]
 
 <h1>Weather</h1>
 
@@ -142,21 +213,19 @@ Multiple directives
 (document
   (directive
     (page_directive
-      (directive_value)))
+      route: (string_literal)))
   (directive
     (inject_directive
-      (csharp_type)
-      (csharp_identifier)))
-  (directive
-    (attribute_directive
-      (csharp_type)))
+      type: (csharp_type
+        (csharp_identifier))
+      name: (csharp_identifier)))
   (markup
-    (element
-      (start_tag
-        (tag_name))
+    (normal_element
+      open_tag: (start_tag
+        name: (tag_name))
       (text)
-      (end_tag
-        (tag_name)))))
+      close_tag: (end_tag
+        name: (tag_name)))))
 
 ================================================================================
 If statement
@@ -170,14 +239,16 @@ If statement
 --------------------------------------------------------------------------------
 
 (document
-  (code_block
-    (csharp_statement)
-    (element
-      (start_tag
-        (tag_name))
-      (text)
-      (end_tag
-        (tag_name)))))
+  (control_structure
+    (if_statement
+      condition: (csharp_expression_content)
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 Foreach loop
@@ -191,13 +262,196 @@ Foreach loop
 --------------------------------------------------------------------------------
 
 (document
-  (code_block
-    (csharp_statement)
-    (element
-      (start_tag
-        (tag_name))
-      (inline_expression
+  (control_structure
+    (foreach_statement
+      item_type: (csharp_type
         (csharp_identifier))
+      item: (csharp_identifier)
+      collection: (csharp_expression_content)
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (inline_expression
+            access: (member_access
+              (csharp_identifier)
+              (csharp_identifier)))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
+
+================================================================================
+Nested code blocks
+================================================================================
+
+@code {
+    public void Method() {
+        if (true) {
+            var x = 1;
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (code_directive
+    body: (csharp_block_content)))
+
+================================================================================
+Model directive
+================================================================================
+
+@model WeatherForecast
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (model_directive
+      type: (csharp_type
+        (csharp_identifier)))))
+
+================================================================================
+Layout directive
+================================================================================
+
+@layout "_Layout"
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (layout_directive
+      path: (string_literal))))
+
+================================================================================
+Namespace directive
+================================================================================
+
+@namespace MyApp.Components
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (namespace_directive
+      name: (identifier_path
+        (csharp_identifier)
+        (csharp_identifier)))))
+
+================================================================================
+Attribute directive
+================================================================================
+
+@attribute [Authorize]
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (attribute_directive
+      type: (csharp_type
+        (csharp_identifier)))))
+
+================================================================================
+Implements directive
+================================================================================
+
+@implements IDisposable
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (implements_directive
+      type: (csharp_type
+        (csharp_identifier)))))
+
+================================================================================
+Inherits directive
+================================================================================
+
+@inherits ComponentBase
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (inherits_directive
+      type: (csharp_type
+        (csharp_identifier)))))
+
+================================================================================
+Complex generic type
+================================================================================
+
+@inject IEnumerable<KeyValuePair<string, int>> Data
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (inject_directive
+      type: (csharp_type
+        (csharp_identifier)
+        (generic_args
+          (csharp_type
+            (csharp_identifier)
+            (generic_args
+              (csharp_type
+                (csharp_identifier))
+              (csharp_type
+                (csharp_identifier))))))
+      name: (csharp_identifier))))
+
+================================================================================
+Code block with nested braces
+================================================================================
+
+@{
+    var items = new List<string> {
+        "one",
+        "two"
+    };
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (code_block
+    body: (csharp_block_content
+      (csharp_block_content))))
+
+================================================================================
+Method call in expression
+================================================================================
+
+<p>@Service.GetData()</p>
+
+--------------------------------------------------------------------------------
+
+(document
+  (markup
+    (normal_element
+      open_tag: (start_tag
+        name: (tag_name))
       (text)
-      (end_tag
-        (tag_name)))))
+      (inline_expression
+        call: (method_call
+          (csharp_identifier)))
+      (text)
+      close_tag: (end_tag
+        name: (tag_name)))))
+
+================================================================================
+Ternary expression
+================================================================================
+
+@(isActive ? "active" : "inactive")
+
+--------------------------------------------------------------------------------
+
+(document
+  (explicit_expression
+    expression: (csharp_expression_content)))

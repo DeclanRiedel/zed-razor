@@ -1,7 +1,7 @@
 ; Razor highlights.scm
-; Syntax highlighting queries for Razor files
+; Syntax highlighting queries for tree-sitter-razor
 
-; Directives
+; Directive keywords
 [
   "page"
   "inject"
@@ -18,54 +18,76 @@
   "preservewhitespace"
   "rendermode"
   "static"
-] @keyword.directive
+] @keyword
+
+; Control structure keywords
+[
+  "if"
+  "else"
+  "foreach"
+  "for"
+  "while"
+  "switch"
+  "case"
+  "default"
+  "using"
+  "try"
+  "catch"
+  "finally"
+  "lock"
+  "in"
+] @keyword.control
 
 ; Razor comment
 (razor_comment) @comment
 
-; Code block
-(code_block
-  "@" @punctuation.special
-  "{" @punctuation.bracket
-  "}" @punctuation.bracket
-)
-
-; Inline expressions
-(inline_expression
-  "@" @punctuation.special
-)
-
-(explicit_expression
-  "@" @punctuation.special
-  "(" @punctuation.bracket
-  ")" @punctuation.bracket
-)
-
-; C# identifiers in directives
-(csharp_identifier) @variable
+; C# types and identifiers
 (csharp_type) @type
+(csharp_identifier) @variable
+(identifier_path) @namespace
 
-; HTML elements
-(element) @markup
+; String literals
+(string_literal) @string
 
+; HTML tags
 (tag_name) @tag
 
+; HTML attributes
 (attribute_name) @attribute
-
 (attribute_value) @string
 
-; Text content
-(text) @none
-
-; Directive values
-(directive_value) @string.special
-
-; Brackets
+; Punctuation
 [
+  "{"
+  "}"
+  "("
+  ")"
+  "["
+  "]"
   "<"
   ">"
   "</"
   "/>"
 ] @punctuation.bracket
 
+"." @punctuation.delimiter
 "=" @operator
+"@" @punctuation.special
+
+; Method calls
+(method_call
+  (csharp_identifier) @function.method)
+
+; Directives with semantic highlighting
+(inject_directive
+  type: (csharp_type) @type
+  name: (csharp_identifier) @variable.parameter)
+
+(model_directive
+  type: (csharp_type) @type)
+
+(namespace_directive
+  name: (identifier_path) @namespace)
+
+(using_directive
+  namespace: (identifier_path) @namespace)

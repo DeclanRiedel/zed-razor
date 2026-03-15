@@ -1,70 +1,84 @@
 ; Razor indents.scm for Zed
 ; Indentation rules for Razor files
 
+; Indent inside code/functions directives
+(code_directive
+  body: (csharp_block_content) @indent
+)
+
+(functions_directive
+  body: (csharp_block_content) @indent
+)
+
+; Indent inside @{ } blocks
+(code_block
+  body: (csharp_block_content) @indent
+)
+
 ; Indent inside HTML elements
-(element
-  (start_tag)
+(normal_element
+  open_tag: (start_tag)
   .
   (_) @indent
 )
 
 ; Dedent on closing tag
-(element
+(normal_element
   (_) @outdent
   .
-  (end_tag)
+  close_tag: (end_tag)
 )
 
-; Indent inside @code blocks
-(code_directive
-  "{"
-  .
-  (_) @indent
+; Indent inside control structures
+(if_statement
+  body: (csharp_block_content) @indent
 )
 
-(code_directive
-  (_) @outdent
-  .
-  "}"
+(if_statement
+  body: (normal_element) @indent
 )
 
-; Indent inside @functions blocks
-(functions_directive
-  "{"
-  .
-  (_) @indent
+(foreach_statement
+  body: (csharp_block_content) @indent
 )
 
-(functions_directive
-  (_) @outdent
-  .
-  "}"
+(foreach_statement
+  body: (normal_element) @indent
 )
 
-; Indent inside @{ } blocks
-(code_block
-  "{"
-  .
-  (_) @indent
+(for_statement
+  body: (csharp_block_content) @indent
 )
 
-(code_block
-  (_) @outdent
-  .
-  "}"
+(for_statement
+  body: (normal_element) @indent
 )
 
-; Indent inside self-closing element attributes
+(while_statement
+  body: (csharp_block_content) @indent
+)
+
+(while_statement
+  body: (normal_element) @indent
+)
+
+(switch_statement) @indent
+
+(try_statement) @indent
+
+(catch_clause) @indent
+
+(finally_clause) @indent
+
+; Self-closing elements with multiple attributes
 (self_closing_element
-  "<"
-  (tag_name)
+  name: (tag_name)
   .
-  (attribute) @indent
+  attribute: (attribute) @indent
 )
 
-; Dedent on self-closing
 (self_closing_element
-  (attribute) @outdent
+  attribute: (attribute) @outdent
   .
   "/>"
 )
