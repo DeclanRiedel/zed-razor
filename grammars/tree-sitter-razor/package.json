@@ -17,7 +17,7 @@
     "nan": "^2.18.0"
   },
   "devDependencies": {
-    "tree-sitter-cli": "^0.22.6"
+    "tree-sitter-cli": "^0.26.7"
   },
   "tree-sitter": [
     {
