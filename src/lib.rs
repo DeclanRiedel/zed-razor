@@ -1,4 +1,5 @@
 use std::env;
+use std::fs;
 use std::path::Path;
 use zed_extension_api::{self as zed, serde_json, LanguageServerId, Result, Worktree};
 
@@ -60,12 +61,23 @@ impl RazorExtension {
         let package_name = format!("{}.{}", ROSLYN_PACKAGE_NAME, platform);
         let roslyn_dir = self.roslyn_dir();
         let binary_name = Self::get_binary_name()?;
-        let binary_rel = format!(
-            "{}/tools/net10.0/{}/{}",
-            roslyn_dir, platform, binary_name
-        );
+        let binary_rel = format!("{}/tools/net10.0/{}/{}", roslyn_dir, platform, binary_name);
 
         if !Path::new(&binary_rel).exists() {
+            let parent = "roslyn-razor";
+            if Path::new(parent).exists() {
+                if let Ok(entries) = fs::read_dir(parent) {
+                    for entry in entries.flatten() {
+                        let name = entry.file_name();
+                        let name_str = name.to_string_lossy();
+                        if name_str != ROSLYN_VERSION {
+                            let stale = Path::new(parent).join(&*name);
+                            let _ = fs::remove_dir_all(&stale);
+                        }
+                    }
+                }
+            }
+
             zed::download_file(
                 &format!(
                     "https://www.nuget.org/api/v2/package/{}/{}",
@@ -95,7 +107,10 @@ impl RazorExtension {
 
     fn get_or_download_razor_dlls(&mut self) -> Result<String> {
         let local_dir = "razor-dlls";
-        let local_ext = format!("{}/Microsoft.VisualStudioCode.RazorExtension.dll", local_dir);
+        let local_ext = format!(
+            "{}/Microsoft.VisualStudioCode.RazorExtension.dll",
+            local_dir
+        );
         let local_compiler = format!("{}/Microsoft.CodeAnalysis.Razor.Compiler.dll", local_dir);
 
         if Path::new(&local_ext).exists() && Path::new(&local_compiler).exists() {
@@ -120,6 +135,20 @@ impl RazorExtension {
         );
 
         if !Path::new(&extension_dll).exists() || !Path::new(&compiler_dll).exists() {
+            let parent = "razor-extension";
+            if Path::new(parent).exists() {
+                if let Ok(entries) = fs::read_dir(parent) {
+                    for entry in entries.flatten() {
+                        let name = entry.file_name();
+                        let name_str = name.to_string_lossy();
+                        if name_str != RAZOR_EXTENSION_VERSION {
+                            let stale = Path::new(parent).join(&*name);
+                            let _ = fs::remove_dir_all(&stale);
+                        }
+                    }
+                }
+            }
+
             self.download_razor_dlls()?;
         }
 
@@ -183,10 +212,11 @@ impl zed::Extension for RazorExtension {
         ];
 
         if language_server_id.as_ref() == "roslyn-razor" {
-            let log_dir = env::current_dir()
-                .unwrap()
-                .join("roslyn-razor/logs");
-            args.push(format!("--extensionLogDirectory={}", log_dir.to_string_lossy()));
+            let log_dir = env::current_dir().unwrap().join("roslyn-razor/logs");
+            args.push(format!(
+                "--extensionLogDirectory={}",
+                log_dir.to_string_lossy()
+            ));
 
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
                 let is_local = razor_path.ends_with("razor-dlls");

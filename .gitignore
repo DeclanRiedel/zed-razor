@@ -1,8 +1,23 @@
-/target
-/Cargo.lock
+# Rust build
+/target/
+Cargo.lock
+
+# Nix
 /result
 /result-*
-node_modules
+
+# Zed extension output
 *.wasm
-grammars/razor/
+
+# Downloaded at runtime by the extension
+roslyn-razor/
+razor-extension/
+
+# Local Razor DLL fallback
 razor-dlls/
+
+# Node (tree-sitter CLI)
+node_modules/
+
+# OS
+.DS_Store
