@@ -1,44 +1,36 @@
 ; Razor outline.scm for Zed
-; Code outline / symbol navigation
 
-; Page directive - shows route
 (page_directive
   route: (string_literal) @name
   (#set! kind "Interface")
-) @symbol
+) @item
 
-; Inject directive - shows service name
 (inject_directive
   name: (csharp_identifier) @name
   (#set! kind "Property")
-) @symbol
+) @item
 
-; Model directive
 (model_directive
   type: (csharp_type) @name
   (#set! kind "Class")
-) @symbol
+) @item
 
-; Code blocks
 (code_directive
   "code" @name
   (#set! kind "Module")
-) @symbol
+) @item
 
-; Functions blocks
 (functions_directive
   "functions" @name
   (#set! kind "Module")
-) @symbol
+) @item
 
-; Namespace
 (namespace_directive
   name: (identifier_path) @name
   (#set! kind "Module")
-) @symbol
+) @item
 
-; Layout
 (layout_directive
   path: (string_literal) @name
   (#set! kind "Interface")
-) @symbol
+) @item

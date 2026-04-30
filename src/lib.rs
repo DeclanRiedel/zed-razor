@@ -167,6 +167,11 @@ impl zed::Extension for RazorExtension {
         ];
 
         if language_server_id.as_ref() == "roslyn-razor" {
+            let log_dir = env::current_dir()
+                .unwrap()
+                .join("roslyn-razor/logs");
+            args.push(format!("--extensionLogDirectory={}", log_dir.to_string_lossy()));
+
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
                 args.push(format!(
                     "--razorSourceGenerator={}/content/Microsoft.CodeAnalysis.Razor.Compiler.dll",
