@@ -1,6 +1,3 @@
-; Razor indents.scm for Zed
-; Indentation rules for Razor files
-
 ; Indent inside code/functions directives
 (code_directive
   body: (csharp_block_content) @indent
@@ -35,7 +32,7 @@
 )
 
 (if_statement
-  body: (normal_element) @indent
+  body: (element) @indent
 )
 
 (foreach_statement
@@ -43,7 +40,7 @@
 )
 
 (foreach_statement
-  body: (normal_element) @indent
+  body: (element) @indent
 )
 
 (for_statement
@@ -51,7 +48,7 @@
 )
 
 (for_statement
-  body: (normal_element) @indent
+  body: (element) @indent
 )
 
 (while_statement
@@ -59,7 +56,7 @@
 )
 
 (while_statement
-  body: (normal_element) @indent
+  body: (element) @indent
 )
 
 (switch_statement) @indent

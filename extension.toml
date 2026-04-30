@@ -10,10 +10,9 @@ repository = "https://github.com/your/zed-razor"
 name = "Roslyn (Razor)"
 languages = ["Razor"]
 
-[language_servers.html]
-name = "HTML"
-languages = ["Razor"]
+[language_servers.roslyn-razor.language_ids]
+"Razor" = "razor"
 
 [grammars.razor]
-repository = "https://github.com/your/tree-sitter-razor"
-commit = "main"
+repository = "file:///C:/Users/decla/work/zed-razor-lsp/grammars/tree-sitter-razor"
+rev = "c7eb4bc2ba83e392788f83eca8542a1587c7149e"

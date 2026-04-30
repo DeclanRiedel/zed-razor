@@ -11,6 +11,9 @@ module.exports = grammar({
   conflicts: $ => [
     [$.markup, $.text],
     [$.inline_expression, $.directive],
+    [$.csharp_type],
+    [$.csharp_block_content, $.string_literal],
+    [$.csharp_block_content],
   ],
 
   rules: {

@@ -1,6 +1,3 @@
-; Razor injections.scm for Zed
-; Language injection queries - embed C# and HTML languages
-
 ; Inject C# into @code { } blocks
 (code_directive
   body: (csharp_block_content) @injection.content
@@ -70,21 +67,9 @@
   (#set! injection.language "csharp")
 )
 
-; Inject C# into control structures
+; Inject C# into control structure conditions
 (if_statement
   condition: (csharp_expression_content) @injection.content
-  (#set! injection.language "csharp")
-)
-
-(foreach_statement
-  "(" @injection.content.start
-  ")" @injection.content.end
-  (#set! injection.language "csharp")
-)
-
-(for_statement
-  "(" @injection.content.start
-  ")" @injection.content.end
   (#set! injection.language "csharp")
 )
 
@@ -93,8 +78,13 @@
   (#set! injection.language "csharp")
 )
 
-; Inject HTML into element content
-(normal_element
-  (text) @injection.content
-  (#set! injection.language "html")
+(for_statement
+  initializer: (csharp_expression_content) @injection.content
+  (#set! injection.language "csharp")
+)
+
+; Inject C# into catch clauses
+(catch_clause
+  exception_type: (csharp_type) @injection.content
+  (#set! injection.language "csharp")
 )

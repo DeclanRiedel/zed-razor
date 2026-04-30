@@ -1,6 +1,3 @@
-; Razor highlights.scm for Zed
-; Syntax highlighting queries for Razor files
-
 ; Directive keywords
 [
   "page"
@@ -30,7 +27,6 @@
   "switch"
   "case"
   "default"
-  "using"
   "try"
   "catch"
   "finally"
@@ -38,15 +34,19 @@
   "in"
 ] @keyword.control
 
+; Boolean literals
+[
+  "true"
+  "false"
+] @boolean
+
 ; Razor comment
 (razor_comment) @comment
 
-; @ symbol
-(code_block "@" @punctuation.special)
-(inline_expression "@" @punctuation.special)
-(explicit_expression "@" @punctuation.special)
+; @ symbol in contexts where it's a standalone token
 (directive "@" @punctuation.special)
 (control_structure "@" @punctuation.special)
+(inline_expression "@" @punctuation.special)
 
 ; Brackets and braces
 [
@@ -58,7 +58,7 @@
   "]"
 ] @punctuation.bracket
 
-; C# types
+; C# types and identifiers
 (csharp_type) @type
 (csharp_identifier) @variable
 
@@ -83,18 +83,7 @@
   path: (string_literal) @string.special.path)
 
 (namespace_directive
-  name: (identifier_path) @namespace)
-
-; Code/functions blocks
-(code_directive
-  "code" @keyword
-  "{" @punctuation.bracket
-  "}" @punctuation.bracket)
-
-(functions_directive
-  "functions" @keyword
-  "{" @punctuation.bracket
-  "}" @punctuation.bracket)
+  name: (identifier_path) @type)
 
 ; HTML elements
 (tag_name) @tag
@@ -107,9 +96,6 @@
 
 ; String literals
 (string_literal) @string
-
-; Text content
-(text) @none
 
 ; HTML element brackets
 (normal_element
@@ -124,18 +110,18 @@
   "<" @punctuation.bracket
   "/>" @punctuation.bracket)
 
-; Equals sign
+; Operators
 "=" @operator
+":" @punctuation.delimiter
+"." @punctuation.delimiter
 
 ; Control structures
 (if_statement
-  "if" @keyword.control
-  condition: (csharp_expression_content) @none)
+  "if" @keyword.control)
 
 (foreach_statement
   "foreach" @keyword.control
-  item: (csharp_identifier) @variable
-  collection: (csharp_expression_content) @none)
+  item: (csharp_identifier) @variable)
 
 (for_statement
   "for" @keyword.control)
@@ -154,15 +140,17 @@
 (member_access
   "." @punctuation.delimiter)
 
-; Razor directive attributes (@bind, @on, @ref, @key, @attributes)
-(razor_directive_attribute
-  directive: _ @keyword
-  suffix: (identifier) @property
-  modifier: (identifier) @property.special)
-
-(razor_directive_attribute
-  value: (attribute_value) @variable)
+; Razor directive attributes - match the entire node
+(razor_directive_attribute) @keyword
 
 ; Standard attributes
 (standard_attribute
   name: (attribute_name) @attribute)
+
+; Rendermode directive
+(rendermode_directive
+  mode: (csharp_identifier) @type)
+
+; Typeparam directive
+(typeparam_directive
+  name: (csharp_identifier) @type)

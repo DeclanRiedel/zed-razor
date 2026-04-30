@@ -1,58 +1,68 @@
-use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
-use zed_extension_api::{self as zed, LanguageServerId, Result, Worktree};
+use std::env;
+use std::path::Path;
+use zed_extension_api::{self as zed, serde_json, LanguageServerId, Result, Worktree};
 
 const ROSLYN_PACKAGE_NAME: &str = "Microsoft.CodeAnalysis.LanguageServer";
 const ROSLYN_VERSION: &str = "4.13.0-3.25252.6";
 const RAZOR_EXTENSION_VERSION: &str = "10.0.0";
 
-#[derive(Debug, Serialize, Deserialize)]
-struct RoslynSettings {
-    #[serde(default)]
-    enable_razor: bool,
-}
-
 struct RazorExtension {
-    cached_roslyn_path: Option<PathBuf>,
-    cached_razor_dlls_path: Option<PathBuf>,
+    cached_roslyn_path: Option<String>,
+    did_find_razor: bool,
 }
 
 impl RazorExtension {
-    fn get_or_download_roslyn(&mut self, worktree: &Worktree) -> Result<PathBuf> {
+    fn roslyn_dir(&self) -> String {
+        format!("roslyn-razor/{}", ROSLYN_VERSION)
+    }
+
+    fn razor_dir(&self) -> String {
+        format!("razor-extension/{}", RAZOR_EXTENSION_VERSION)
+    }
+
+    fn get_platform_suffix() -> Result<&'static str> {
+        let (os, arch) = zed::current_platform();
+        match os {
+            zed::Os::Linux => match arch {
+                zed::Architecture::X8664 => Ok("linux-x64"),
+                zed::Architecture::Aarch64 => Ok("linux-arm64"),
+                _ => Ok("linux-x64"),
+            },
+            zed::Os::Mac => match arch {
+                zed::Architecture::X8664 => Ok("osx-x64"),
+                zed::Architecture::Aarch64 => Ok("osx-arm64"),
+                _ => Ok("osx-x64"),
+            },
+            zed::Os::Windows => match arch {
+                zed::Architecture::X8664 => Ok("win-x64"),
+                zed::Architecture::Aarch64 => Ok("win-arm64"),
+                _ => Ok("win-x64"),
+            },
+        }
+    }
+
+    fn get_binary_name() -> Result<&'static str> {
+        let (os, _) = zed::current_platform();
+        match os {
+            zed::Os::Windows => Ok("Microsoft.CodeAnalysis.LanguageServer.exe"),
+            _ => Ok("Microsoft.CodeAnalysis.LanguageServer"),
+        }
+    }
+
+    fn get_or_download_roslyn(&mut self, _worktree: &Worktree) -> Result<String> {
         if let Some(path) = &self.cached_roslyn_path {
-            if path.exists() {
+            if Path::new(path).exists() {
                 return Ok(path.clone());
             }
         }
 
-        let worktree_path = worktree.root_path();
-        let settings_path = worktree_path.join(".zed/settings.json");
-        
-        let settings: RoslynSettings = if settings_path.exists() {
-            let settings_content = std::fs::read_to_string(&settings_path)
-                .map_err(|e| format!("Failed to read settings: {}", e))?;
-            serde_json::from_str(&settings_content).unwrap_or(RoslynSettings { enable_razor: true })
-        } else {
-            RoslynSettings { enable_razor: true }
-        };
-
-        let platform = Self::get_platform();
+        let platform = Self::get_platform_suffix()?;
         let package_name = format!("{}.{}", ROSLYN_PACKAGE_NAME, platform);
-        
-        let version_dir = zed::setting_dir().map_err(|e| format!("Failed to get settings dir: {}", e))?;
-        let roslyn_dir = version_dir
-            .join("roslyn-razor")
-            .join(ROSLYN_VERSION);
-        
-        let binary_name = if cfg!(windows) {
-            "Microsoft.CodeAnalysis.LanguageServer.exe"
-        } else {
-            "Microsoft.CodeAnalysis.LanguageServer"
-        };
-        
-        let binary_path = roslyn_dir.join(binary_name);
+        let roslyn_dir = self.roslyn_dir();
+        let binary_name = Self::get_binary_name()?;
+        let binary_rel = format!("{}/{}", roslyn_dir, binary_name);
 
-        if !binary_path.exists() {
+        if !Path::new(&binary_rel).exists() {
             zed::download_file(
                 &format!(
                     "https://www.nuget.org/api/v2/package/{}/{}",
@@ -61,128 +71,69 @@ impl RazorExtension {
                 &roslyn_dir,
                 zed::DownloadedFileType::Zip,
             )
-            .map_err(|e| format!("Failed to download Roslyn: {:?}", e))?;
+            .map_err(|e| format!("Failed to download Roslyn: {}", e))?;
         }
 
-        self.cached_roslyn_path = Some(binary_path.clone());
-        Ok(binary_path)
+        let full_path = env::current_dir()
+            .unwrap()
+            .join(&binary_rel)
+            .to_string_lossy()
+            .to_string();
+
+        let (os, _) = zed::current_platform();
+        if !matches!(os, zed::Os::Windows) {
+            zed::make_file_executable(&full_path)
+                .map_err(|e| format!("Failed to make Roslyn executable: {}", e))?;
+        }
+
+        self.cached_roslyn_path = Some(full_path.clone());
+        Ok(full_path)
     }
 
-    fn get_or_build_razor_dlls(&mut self, _worktree: &Worktree) -> Result<PathBuf> {
-        if let Some(path) = &self.cached_razor_dlls_path {
-            if path.exists() {
-                return Ok(path.clone());
-            }
+    fn get_or_download_razor_dlls(&mut self) -> Result<String> {
+        let razor_dir = self.razor_dir();
+        let extension_dll = format!("{}/Microsoft.VisualStudioCode.RazorExtension.dll", razor_dir);
+        let compiler_dll = format!("{}/Microsoft.CodeAnalysis.Razor.Compiler.dll", razor_dir);
+
+        if !Path::new(&extension_dll).exists() || !Path::new(&compiler_dll).exists() {
+            self.download_razor_dlls()?;
         }
 
-        let version_dir = zed::setting_dir().map_err(|e| format!("Failed to get settings dir: {}", e))?;
-        let razor_dir = version_dir
-            .join("razor-extension")
-            .join(RAZOR_EXTENSION_VERSION);
-
-        let extension_dll = razor_dir.join("Microsoft.VisualStudioCode.RazorExtension.dll");
-        let compiler_dll = razor_dir.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
-
-        if !extension_dll.exists() || !compiler_dll.exists() {
-            self.download_razor_dlls(&razor_dir)?;
+        if self.did_find_razor {
+            return Ok(env::current_dir()
+                .unwrap()
+                .join(&razor_dir)
+                .to_string_lossy()
+                .to_string());
         }
 
-        self.cached_razor_dlls_path = Some(razor_dir.clone());
-        Ok(razor_dir)
+        if Path::new(&extension_dll).exists() && Path::new(&compiler_dll).exists() {
+            self.did_find_razor = true;
+            return Ok(env::current_dir()
+                .unwrap()
+                .join(&razor_dir)
+                .to_string_lossy()
+                .to_string());
+        }
+
+        Err("Razor DLLs not found after download".to_string())
     }
 
-    fn download_razor_dlls(&self, razor_dir: &PathBuf) -> Result<()> {
-        std::fs::create_dir_all(razor_dir)
-            .map_err(|e| format!("Failed to create razor dir: {}", e))?;
-
-        let targets_dir = razor_dir.join("Targets");
-        std::fs::create_dir_all(&targets_dir)
-            .map_err(|e| format!("Failed to create targets dir: {}", e))?;
-
+    fn download_razor_dlls(&self) -> Result<()> {
+        let razor_dir = self.razor_dir();
         let package_name = "Microsoft.VisualStudioCode.RazorExtension";
-        
-        let temp_dir = razor_dir.join("temp");
-        std::fs::create_dir_all(&temp_dir)
-            .map_err(|e| format!("Failed to create temp dir: {}", e))?;
 
         zed::download_file(
             &format!(
                 "https://www.nuget.org/api/v2/package/{}/{}",
                 package_name, RAZOR_EXTENSION_VERSION
             ),
-            &temp_dir,
+            &razor_dir,
             zed::DownloadedFileType::Zip,
         )
-        .map_err(|e| format!("Failed to download Razor extension: {:?}", e))?;
-
-        let tools_dir = temp_dir.join("tools");
-        if tools_dir.exists() {
-            for entry in std::fs::read_dir(&tools_dir)
-                .map_err(|e| format!("Failed to read tools dir: {}", e))?
-            {
-                let entry = entry.map_err(|e| format!("Failed to read entry: {}", e))?;
-                let path = entry.path();
-                if let Some(ext) = path.extension() {
-                    if ext == "dll" {
-                        let dest = razor_dir.join(path.file_name().unwrap());
-                        std::fs::copy(&path, &dest)
-                            .map_err(|e| format!("Failed to copy DLL: {}", e))?;
-                    }
-                }
-            }
-        }
-
-        let targets_src = tools_dir.join("Targets");
-        if targets_src.exists() {
-            for entry in std::fs::read_dir(&targets_src)
-                .map_err(|e| format!("Failed to read targets dir: {}", e))?
-            {
-                let entry = entry.map_err(|e| format!("Failed to read entry: {}", e))?;
-                let path = entry.path();
-                if let Some(ext) = path.extension() {
-                    if ext == "targets" {
-                        let dest = targets_dir.join(path.file_name().unwrap());
-                        std::fs::copy(&path, &dest)
-                            .map_err(|e| format!("Failed to copy targets: {}", e))?;
-                    }
-                }
-            }
-        }
-
-        std::fs::remove_dir_all(&temp_dir)
-            .map_err(|e| format!("Failed to cleanup temp dir: {}", e))?;
+        .map_err(|e| format!("Failed to download Razor extension: {}", e))?;
 
         Ok(())
-    }
-
-    fn get_platform() -> &'static str {
-        if cfg!(target_os = "linux") {
-            if cfg!(target_arch = "x86_64") {
-                "linux-x64"
-            } else if cfg!(target_arch = "aarch64") {
-                "linux-arm64"
-            } else {
-                "linux-x64"
-            }
-        } else if cfg!(target_os = "macos") {
-            if cfg!(target_arch = "x86_64") {
-                "osx-x64"
-            } else if cfg!(target_arch = "aarch64") {
-                "osx-arm64"
-            } else {
-                "osx-x64"
-            }
-        } else if cfg!(target_os = "windows") {
-            if cfg!(target_arch = "x86_64") {
-                "win-x64"
-            } else if cfg!(target_arch = "aarch64") {
-                "win-arm64"
-            } else {
-                "win-x64"
-            }
-        } else {
-            "linux-x64"
-        }
     }
 }
 
@@ -190,7 +141,7 @@ impl zed::Extension for RazorExtension {
     fn new() -> Self {
         Self {
             cached_roslyn_path: None,
-            cached_razor_dlls_path: None,
+            did_find_razor: false,
         }
     }
 
@@ -200,37 +151,31 @@ impl zed::Extension for RazorExtension {
         worktree: &Worktree,
     ) -> Result<zed::Command> {
         let roslyn_path = self.get_or_download_roslyn(worktree)?;
-        
+
         let mut args = vec![
             "--stdio".to_string(),
             "--logLevel=Information".to_string(),
         ];
 
         if language_server_id.as_ref() == "roslyn-razor" {
-            if let Ok(razor_path) = self.get_or_build_razor_dlls(worktree) {
+            if let Ok(razor_path) = self.get_or_download_razor_dlls() {
                 args.push(format!(
                     "--razorSourceGenerator={}/Microsoft.CodeAnalysis.Razor.Compiler.dll",
-                    razor_path.display()
+                    razor_path
                 ));
                 args.push(format!(
                     "--razorDesignTimePath={}/Targets/Microsoft.NET.Sdk.Razor.DesignTime.targets",
-                    razor_path.display()
+                    razor_path
                 ));
                 args.push(format!(
                     "--extension={}/Microsoft.VisualStudioCode.RazorExtension.dll",
-                    razor_path.display()
+                    razor_path
                 ));
             }
         }
 
-        let command = if cfg!(windows) {
-            roslyn_path.display().to_string()
-        } else {
-            roslyn_path.display().to_string()
-        };
-
         Ok(zed::Command {
-            command,
+            command: roslyn_path,
             args,
             env: Default::default(),
         })
