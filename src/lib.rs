@@ -60,7 +60,10 @@ impl RazorExtension {
         let package_name = format!("{}.{}", ROSLYN_PACKAGE_NAME, platform);
         let roslyn_dir = self.roslyn_dir();
         let binary_name = Self::get_binary_name()?;
-        let binary_rel = format!("{}/{}", roslyn_dir, binary_name);
+        let binary_rel = format!(
+            "{}/content/LanguageServer/{}/{}",
+            roslyn_dir, platform, binary_name
+        );
 
         if !Path::new(&binary_rel).exists() {
             zed::download_file(
@@ -92,8 +95,14 @@ impl RazorExtension {
 
     fn get_or_download_razor_dlls(&mut self) -> Result<String> {
         let razor_dir = self.razor_dir();
-        let extension_dll = format!("{}/Microsoft.VisualStudioCode.RazorExtension.dll", razor_dir);
-        let compiler_dll = format!("{}/Microsoft.CodeAnalysis.Razor.Compiler.dll", razor_dir);
+        let extension_dll = format!(
+            "{}/content/Microsoft.VisualStudioCode.RazorExtension.dll",
+            razor_dir
+        );
+        let compiler_dll = format!(
+            "{}/content/Microsoft.CodeAnalysis.Razor.Compiler.dll",
+            razor_dir
+        );
 
         if !Path::new(&extension_dll).exists() || !Path::new(&compiler_dll).exists() {
             self.download_razor_dlls()?;
@@ -160,15 +169,11 @@ impl zed::Extension for RazorExtension {
         if language_server_id.as_ref() == "roslyn-razor" {
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
                 args.push(format!(
-                    "--razorSourceGenerator={}/Microsoft.CodeAnalysis.Razor.Compiler.dll",
+                    "--razorSourceGenerator={}/content/Microsoft.CodeAnalysis.Razor.Compiler.dll",
                     razor_path
                 ));
                 args.push(format!(
-                    "--razorDesignTimePath={}/Targets/Microsoft.NET.Sdk.Razor.DesignTime.targets",
-                    razor_path
-                ));
-                args.push(format!(
-                    "--extension={}/Microsoft.VisualStudioCode.RazorExtension.dll",
+                    "--extension={}/content/Microsoft.VisualStudioCode.RazorExtension.dll",
                     razor_path
                 ));
             }
