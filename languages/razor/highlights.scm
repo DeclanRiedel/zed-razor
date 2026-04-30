@@ -1,6 +1,5 @@
-; Directive keywords
+; Directive keywords (general)
 [
-  "page"
   "inject"
   "model"
   "implements"
@@ -8,12 +7,25 @@
   "layout"
   "attribute"
   "namespace"
-  "using"
   "typeparam"
   "preservewhitespace"
   "rendermode"
   "static"
 ] @keyword
+
+; @page is a route declaration — highlight as attribute
+(page_directive
+  "page" @attribute)
+
+; @using is an import — highlight as import keyword
+(using_directive
+  "using" @keyword.import)
+
+(using_directive
+  "static" @keyword)
+
+(using_directive
+  "namespace" @keyword)
 
 ; Control structure keywords
 [
@@ -60,10 +72,11 @@
 (csharp_type) @type
 (csharp_identifier) @variable
 
-; Directives with fields
+; Page directive route template
 (page_directive
   route: (string_literal) @string.special.path)
 
+; Directives with fields
 (inject_directive
   type: (csharp_type) @type
   name: (csharp_identifier) @variable)
@@ -172,10 +185,3 @@
 ; Component tags (PascalCase) override tag → type
 (tag_name) @type
 (#match? @type "^[A-Z][A-Za-z0-9\\-\\.]*[A-Z]")
-
-; Using directive modifiers
-(using_directive
-  "static" @keyword)
-
-(using_directive
-  "namespace" @keyword)
