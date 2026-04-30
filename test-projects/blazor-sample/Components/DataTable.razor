@@ -1,0 +1,90 @@
+@using System.Collections.Generic
+@typeparam TData
+
+<div class="data-table">
+    @if (Items == null || !Items.Any())
+    {
+        <p class="text-muted">No data available.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    @foreach (var col in Columns)
+                    {
+                        <th>@col.Header</th>
+                    }
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Items)
+                {
+                    <tr>
+                        @foreach (var col in Columns)
+                        {
+                            <td>@col.GetValue(item)</td>
+                        }
+                        <td>
+                            <button @onclick="() => Edit(item)" class="btn btn-sm">Edit</button>
+                            <button @onclick="() => Delete(item)" class="btn btn-sm btn-danger">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (TotalPages > 1)
+        {
+            <nav>
+                <ul class="pagination">
+                    @for (int i = 1; i <= TotalPages; i++)
+                    {
+                        var pageNum = i;
+                        <li class="page-item @(i == CurrentPage ? "active" : "")">
+                            <button @onclick="() => GoToPage(pageNum)" class="page-link">
+                                @i
+                            </button>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<TData> Items { get; set; } = new List<TData>();
+
+    [Parameter]
+    public List<ColumnDef<TData>> Columns { get; set; } = new();
+
+    [Parameter]
+    public int CurrentPage { get; set; } = 1;
+
+    [Parameter]
+    public int PageSize { get; set; } = 10;
+
+    public int TotalPages => (int)Math.Ceiling((double)Items.Count() / PageSize);
+
+    private void Edit(TData item)
+    {
+    }
+
+    private void Delete(TData item)
+    {
+    }
+
+    private void GoToPage(int page)
+    {
+        CurrentPage = page;
+    }
+
+    public class ColumnDef<T>
+    {
+        public string Header { get; set; } = "";
+        public Func<T, object> GetValue { get; set; } = _ => "";
+    }
+}

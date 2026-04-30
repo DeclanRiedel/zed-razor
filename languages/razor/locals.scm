@@ -21,3 +21,10 @@
 (foreach_statement) @local.scope
 (for_statement) @local.scope
 (while_statement) @local.scope
+(switch_statement) @local.scope
+(switch_section) @local.scope
+(try_statement) @local.scope
+(catch_clause) @local.scope
+(finally_clause) @local.scope
+(using_statement) @local.scope
+(lock_statement) @local.scope

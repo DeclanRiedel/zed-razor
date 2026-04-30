@@ -1,0 +1,88 @@
+@page "/styling"
+@inject IThemeService ThemeService
+
+<PageTitle>Styling Demo</PageTitle>
+
+<h1>CSS & JS Injection Test</h1>
+
+@* Test CSS injection inside <style> block *@
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 8px;
+    }
+
+    .card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    @@media (max-width: 768px) {
+        .hero-section {
+            padding: 1rem;
+        }
+    }
+</style>
+
+@* Test JS injection inside <script> block *@
+<script>
+    function showAlert(message) {
+        alert(message);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Page loaded');
+    });
+
+    class ThemeManager {
+        constructor() {
+            this.currentTheme = 'light';
+        }
+
+        toggle() {
+            this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+            document.body.className = this.currentTheme;
+        }
+    }
+</script>
+
+<div class="hero-section">
+    <h2>@Title</h2>
+    <p>@Description</p>
+</div>
+
+@foreach (var card in Cards)
+{
+    <div class="card">
+        <h3>@card.Title</h3>
+        <p>@card.Content</p>
+    </div>
+}
+
+@code {
+    private string Title = "Welcome to Blazor";
+    private string Description = "A test page for CSS and JS injection highlighting.";
+
+    private List<CardModel> Cards = new()
+    {
+        new() { Title = "Fast", Content = "Blazor runs on WebAssembly for near-native performance." },
+        new() { Title = "Simple", Content = "Write C# instead of JavaScript." },
+        new() { Title = "Full-stack", Content = "Share code between client and server." },
+    };
+
+    public class CardModel
+    {
+        public string Title { get; set; } = "";
+        public string Content { get; set; } = "";
+    }
+}

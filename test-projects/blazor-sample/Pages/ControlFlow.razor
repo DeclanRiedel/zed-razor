@@ -1,0 +1,136 @@
+@page "/control-flow"
+@using System.Collections.Generic
+
+<PageTitle>Control Flow Demo</PageTitle>
+
+<h1>Control Flow Examples</h1>
+
+@* If/else if/else chain *@
+@if (status == "loading")
+{
+    <p>Loading data...</p>
+}
+else if (status == "error")
+{
+    <p class="text-danger">An error occurred!</p>
+}
+else
+{
+    <p class="text-success">Data loaded successfully.</p>
+}
+
+@* Foreach loop *@
+<h2>Items</h2>
+<ul>
+@foreach (var item in items)
+{
+    <li>@item.Name — @item.Price.ToString("C")</li>
+}
+</ul>
+
+@* For loop *@
+<h2>Number Grid</h2>
+<div class="grid">
+@for (int i = 0; i < 10; i++)
+{
+    <span class="cell">@i</span>
+}
+</div>
+
+@* While loop (simulated) *@
+@{
+    var counter = 0;
+}
+@while (counter < items.Count)
+{
+    <p>Processing item @counter...</p>
+    counter++;
+}
+
+@* Switch statement *@
+@switch (currentView)
+{
+    case "list":
+        <p>Showing list view</p>
+        break;
+    case "grid":
+        <p>Showing grid view</p>
+        break;
+    case "table":
+        <p>Showing table view</p>
+        break;
+    default:
+        <p>Unknown view: @currentView</p>
+        break;
+}
+
+@* Try/catch/finally *@
+@try
+{
+    var result = items.First(i => i.Price > 100);
+    <p>Expensive item: @result.Name</p>
+}
+catch (InvalidOperationException)
+{
+    <p>No expensive items found.</p>
+}
+catch (Exception ex)
+{
+    <p>Error: @ex.Message</p>
+}
+finally
+{
+    <p class="text-muted">Search complete.</p>
+}
+
+@* Lock statement *@
+@{
+    lock (_lock)
+    {
+        <p>Thread-safe operation</p>
+    }
+}
+
+@* Using statement *@
+@using (var reader = new StreamReader(new MemoryStream()))
+{
+    <p>Reading from stream...</p>
+}
+
+@* Inline expression with method call *@
+<p>Total value: @CalculateTotal(items)</p>
+
+@* Explicit expression *@
+<p>Item count: @(items.Count())</p>
+
+@* Member access *@
+<p>First item: @items.FirstOrDefault()?.Name</p>
+
+@code {
+    private string status = "success";
+    private string currentView = "list";
+    private readonly object _lock = new();
+    private List<ItemModel> items = new()
+    {
+        new() { Name = "Widget", Price = 9.99m },
+        new() { Name = "Gadget", Price = 24.99m },
+        new() { Name = "Gizmo", Price = 49.99m },
+        new() { Name = "Doohickey", Price = 149.99m },
+    };
+
+    private decimal CalculateTotal(List<ItemModel> items)
+    {
+        decimal total = 0;
+        foreach (var item in items)
+        {
+            total += item.Price;
+        }
+        return total;
+    }
+
+    public class ItemModel
+    {
+        public string Name { get; set; } = "";
+        public decimal Price { get; set; }
+    }
+}

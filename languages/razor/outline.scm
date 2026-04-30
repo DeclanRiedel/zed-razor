@@ -32,3 +32,48 @@
   path: (string_literal) @name
   (#set! kind "Interface")
 ) @item
+
+(using_directive
+  namespace: (identifier_path) @name
+  (#set! kind "Module")
+) @item
+
+(attribute_directive
+  type: (csharp_type) @name
+  (#set! kind "Interface")
+) @item
+
+(implements_directive
+  type: (csharp_type) @name
+  (#set! kind "Interface")
+) @item
+
+(inherits_directive
+  type: (csharp_type) @name
+  (#set! kind "Class")
+) @item
+
+(if_statement
+  condition: (csharp_expression_content) @name
+  (#set! kind "Conditional")
+) @item
+
+(foreach_statement
+  item: (csharp_identifier) @name
+  (#set! kind "Loop")
+) @item
+
+(for_statement
+  condition: (csharp_expression_content) @name
+  (#set! kind "Loop")
+) @item
+
+(while_statement
+  condition: (csharp_expression_content) @name
+  (#set! kind "Loop")
+) @item
+
+(switch_statement
+  value: (csharp_expression_content) @name
+  (#set! kind "Conditional")
+) @item

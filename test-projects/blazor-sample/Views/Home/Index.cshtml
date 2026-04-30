@@ -1,0 +1,85 @@
+@model IEnumerable<MyApp.Models.Product>
+@using MyApp.Models
+@{
+    ViewData["Title"] = "Product Catalog";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - My Store</title>
+    <style>
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>@ViewData["Title"]</h1>
+
+    @* Razor comment in cshtml *@
+    <p>Welcome to our product catalog. You have @Model.Count() items.</p>
+
+    @if (isAdmin)
+    {
+        <a href="/admin/products" class="btn btn-primary">Manage Products</a>
+    }
+
+    <div class="product-grid">
+    @foreach (var product in Model)
+    {
+        <div class="product-card">
+            <h3>@product.Name</h3>
+            <p class="price">@product.Price.ToString("C")</p>
+
+            @if (product.IsOnSale)
+            {
+                <span class="badge badge-sale">On Sale!</span>
+            }
+
+            <p>@product.Description</p>
+
+            @switch (product.StockStatus)
+            {
+                case StockStatus.InStock:
+                    <span class="text-success">In Stock</span>
+                    break;
+                case StockStatus.LowStock:
+                    <span class="text-warning">Low Stock (@product.Quantity left)</span>
+                    break;
+                case StockStatus.OutOfStock:
+                    <span class="text-danger">Out of Stock</span>
+                    break;
+                default:
+                    <span class="text-muted">Unknown</span>
+                    break;
+            }
+
+            <a href="/products/@product.Id">View Details</a>
+        </div>
+    }
+    </div>
+
+    @{
+        var total = Model.Sum(p => p.Price);
+    }
+
+    <footer>
+        <p>Total catalog value: @total.ToString("C")</p>
+        <p>Generated at @DateTime.Now</p>
+    </footer>
+
+    <script>
+        console.log('Product catalog loaded');
+    </script>
+</body>
+</html>

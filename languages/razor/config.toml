@@ -1,6 +1,6 @@
 name = "Razor"
 grammar = "razor"
-path_suffixes = ["razor"]
+path_suffixes = ["razor", "cshtml"]
 line_comments = ["@* ", " *@"]
 block_comment = ["@* ", " *@"]
 brackets = [

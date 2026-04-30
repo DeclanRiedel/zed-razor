@@ -138,8 +138,10 @@
 (member_access
   "." @punctuation.delimiter)
 
-; Razor directive attributes - match the entire node
-(razor_directive_attribute) @keyword
+; Razor directive attributes
+(razor_directive_attribute
+  "@" @punctuation.special
+  directive: (identifier) @keyword)
 
 ; Attributes
 (attribute
@@ -152,3 +154,28 @@
 ; Typeparam directive
 (typeparam_directive
   name: (csharp_identifier) @type)
+
+; Attribute directive
+(attribute_directive
+  type: (csharp_type) @attribute)
+
+; Generic type arguments
+(generic_args
+  "<" @punctuation.bracket
+  ">" @punctuation.bracket)
+
+; Array suffix
+(array_suffix
+  "[" @punctuation.bracket
+  "]" @punctuation.bracket)
+
+; Component tags (PascalCase) override tag → type
+(tag_name) @type
+(#match? @type "^[A-Z][A-Za-z0-9\\-\\.]*[A-Z]")
+
+; Using directive modifiers
+(using_directive
+  "static" @keyword)
+
+(using_directive
+  "namespace" @keyword)

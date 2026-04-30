@@ -83,8 +83,77 @@
   (#set! injection.language "csharp")
 )
 
+(for_statement
+  condition: (csharp_expression_content) @injection.content
+  (#set! injection.language "csharp")
+)
+
+(for_statement
+  iterator: (csharp_expression_content) @injection.content
+  (#set! injection.language "csharp")
+)
+
 ; Inject C# into catch clauses
 (catch_clause
   exception_type: (csharp_type) @injection.content
   (#set! injection.language "csharp")
+)
+
+; Inject C# into control structure code bodies
+(if_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(foreach_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(for_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(while_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(using_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(lock_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+; Inject CSS into <style> elements
+(normal_element
+  open_tag: (start_tag
+    name: (tag_name) @_tag)
+  (_)* @injection.content
+  (#match? @_tag "^style$")
+  (#set! injection.language "css")
+  (#set! injection.combined)
+  (#set! injection.include-children)
+)
+
+; Inject JavaScript into <script> elements
+(normal_element
+  open_tag: (start_tag
+    name: (tag_name) @_tag)
+  (_)* @injection.content
+  (#match? @_tag "^script$")
+  (#set! injection.language "javascript")
+  (#set! injection.combined)
+  (#set! injection.include-children)
 )

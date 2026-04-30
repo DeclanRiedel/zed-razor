@@ -1,0 +1,40 @@
+@page "/directives"
+@using System.ComponentModel.DataAnnotations
+@using static System.Math
+@using namespace System.Collections.Generic
+@layout MainLayout
+@inherits ComponentBase
+@implements IDisposable, IAsyncDisposable
+@attribute [Authorize]
+@typeparam TItem
+@preservewhitespace true
+@rendermode InteractiveWebAssembly
+@namespace MyApp.Pages
+
+<PageTitle>All Directives</PageTitle>
+
+<h1>Razor Directive Test</h1>
+
+<p>This page tests all Razor directives.</p>
+
+<h2>@typeof(TItem).Name</h2>
+
+@* Test using with alias *@
+@using Newtonsoft.Json
+
+@code {
+    private List<TItem> _items = new();
+    private Dictionary<string, object> _state = new();
+
+    public void Dispose()
+    {
+        _items.Clear();
+        _state.Clear();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

@@ -1,0 +1,75 @@
+@page "/forms"
+@inject IFormService FormService
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Form Example</PageTitle>
+
+<h1>Edit Form</h1>
+
+<EditForm Model="@customer" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+
+    <label for="name">Name:</label>
+    <InputText id="name" @bind-Value="customer.Name" />
+
+    <label for="email">Email:</label>
+    <InputText id="email" @bind-Value="customer.Email" />
+
+    <label for="age">Age:</label>
+    <InputNumber id="age" @bind-Value="customer.Age" min="0" max="150" />
+
+    <label for="role">Role:</label>
+    <select @bind="customer.Role">
+        <option value="">-- Select --</option>
+        <option value="admin">Admin</option>
+        <option value="user">User</option>
+        <option value="guest">Guest</option>
+    </select>
+
+    <label>
+        <input type="checkbox" @bind="customer.IsActive" />
+        Active
+    </label>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</EditForm>
+
+@if (submitted)
+{
+    <div class="alert alert-success">
+        <p>Submitted successfully!</p>
+        <p>Name: @customer.Name</p>
+        <p>Email: @customer.Email</p>
+        <p>Age: @customer.Age</p>
+        <p>Role: @customer.Role</p>
+        <p>Active: @customer.IsActive</p>
+    </div>
+}
+
+@code {
+    private CustomerModel customer = new();
+    private bool submitted = false;
+
+    private void HandleValidSubmit()
+    {
+        submitted = true;
+    }
+
+    public class CustomerModel
+    {
+        [Required]
+        [StringLength(100)]
+        public string Name { get; set; } = "";
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Range(0, 150)]
+        public int Age { get; set; }
+
+        public string Role { get; set; } = "";
+
+        public bool IsActive { get; set; } = true;
+    }
+}

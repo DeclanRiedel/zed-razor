@@ -12,6 +12,15 @@ struct RazorExtension {
     did_find_razor: bool,
 }
 
+fn normalize_path(path: String) -> String {
+    let (os, _) = zed::current_platform();
+    if matches!(os, zed::Os::Windows) {
+        path.replace('/', "\\")
+    } else {
+        path
+    }
+}
+
 impl RazorExtension {
     fn roslyn_dir(&self) -> String {
         format!("roslyn-razor/{}", ROSLYN_VERSION)
@@ -89,12 +98,13 @@ impl RazorExtension {
             .map_err(|e| format!("Failed to download Roslyn: {}", e))?;
         }
 
-        let full_path = env::current_dir()
-            .unwrap()
-            .join(&binary_rel)
-            .to_string_lossy()
-            .to_string();
-
+        let full_path = normalize_path(
+            env::current_dir()
+                .unwrap()
+                .join(&binary_rel)
+                .to_string_lossy()
+                .to_string(),
+        );
         let (os, _) = zed::current_platform();
         if !matches!(os, zed::Os::Windows) {
             zed::make_file_executable(&full_path)
@@ -117,11 +127,13 @@ impl RazorExtension {
             if !self.did_find_razor {
                 self.did_find_razor = true;
             }
-            return Ok(env::current_dir()
-                .unwrap()
-                .join(local_dir)
-                .to_string_lossy()
-                .to_string());
+            return Ok(normalize_path(
+                env::current_dir()
+                    .unwrap()
+                    .join(local_dir)
+                    .to_string_lossy()
+                    .to_string(),
+            ));
         }
 
         let razor_dir = self.razor_dir();
@@ -153,20 +165,24 @@ impl RazorExtension {
         }
 
         if self.did_find_razor {
-            return Ok(env::current_dir()
-                .unwrap()
-                .join(&razor_dir)
-                .to_string_lossy()
-                .to_string());
+            return Ok(normalize_path(
+                env::current_dir()
+                    .unwrap()
+                    .join(&razor_dir)
+                    .to_string_lossy()
+                    .to_string(),
+            ));
         }
 
         if Path::new(&extension_dll).exists() && Path::new(&compiler_dll).exists() {
             self.did_find_razor = true;
-            return Ok(env::current_dir()
-                .unwrap()
-                .join(&razor_dir)
-                .to_string_lossy()
-                .to_string());
+            return Ok(normalize_path(
+                env::current_dir()
+                    .unwrap()
+                    .join(&razor_dir)
+                    .to_string_lossy()
+                    .to_string(),
+            ));
         }
 
         Err("Razor DLLs not found after download".to_string())
@@ -212,10 +228,12 @@ impl zed::Extension for RazorExtension {
         ];
 
         if language_server_id.as_ref() == "roslyn-razor" {
-            let log_dir = env::current_dir().unwrap().join("roslyn-razor/logs");
+            let mut log_dir = env::current_dir().unwrap();
+            log_dir.push("roslyn-razor");
+            log_dir.push("logs");
             args.push(format!(
                 "--extensionLogDirectory={}",
-                log_dir.to_string_lossy()
+                normalize_path(log_dir.to_string_lossy().to_string())
             ));
 
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
@@ -238,9 +256,12 @@ impl zed::Extension for RazorExtension {
                 };
                 args.push(format!(
                     "--razorSourceGenerator={}",
-                    compiler_dll.to_string_lossy()
+                    normalize_path(compiler_dll.to_string_lossy().to_string())
                 ));
-                args.push(format!("--extension={}", extension_dll.to_string_lossy()));
+                args.push(format!(
+                    "--extension={}",
+                    normalize_path(extension_dll.to_string_lossy().to_string())
+                ));
             }
         }
 

@@ -74,6 +74,17 @@
 "=" @operator
 "@" @punctuation.special
 
+; Razor directive attributes
+(razor_directive_attribute
+  "@" @punctuation.special
+  directive: (identifier) @keyword
+  suffix: (identifier) @attribute
+  modifier: (identifier) @attribute)
+
+; Component tags (PascalCase)
+(tag_name
+  (#match? tag_name "^[A-Z][A-Za-z0-9\\-\\.]*[A-Z]")) @type
+
 ; Method calls
 (method_call
   (csharp_identifier) @function.method)
@@ -91,3 +102,16 @@
 
 (using_directive
   namespace: (identifier_path) @namespace)
+
+; Catch clause exception variable
+(catch_clause
+  exception_name: (csharp_identifier) @variable.parameter)
+
+; Foreach item type
+(foreach_statement
+  item_type: (csharp_type) @type)
+
+; Switch labels
+(switch_label
+  "case" @keyword.control
+  "default" @keyword.control)

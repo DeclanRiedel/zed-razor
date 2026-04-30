@@ -1,0 +1,54 @@
+@page "/components"
+@using System.Threading.Tasks
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+<PageTitle>Component Gallery</PageTitle>
+
+<h1>Component Gallery</h1>
+
+@* Component tag with PascalCase — should highlight as type *@
+<MyCustomDialog Title="Hello" OnClose="HandleClose">
+    <DialogHeader>
+        <strong>Important Notice</strong>
+    </DialogHeader>
+    <DialogBody>
+        <p>This is a child component test.</p>
+    </DialogBody>
+</MyCustomDialog>
+
+@* Self-closing component *@
+<StatusBadge Color="green" />
+
+@* Component with directive attributes *@
+<input @bind="searchTerm" @bind:event="oninput" @bind:format="C" />
+<button @onclick="Search" @ref="searchButton">Search</button>
+<input @onkeypress="HandleKey" @onkeypress:preventDefault />
+
+@code {
+    private string searchTerm = "";
+    private ElementReference searchButton;
+
+    private void HandleClose()
+    {
+        searchTerm = "";
+    }
+
+    private async Task Search()
+    {
+        await JSRuntime.InvokeVoidAsync("performSearch", searchTerm);
+    }
+
+    private void HandleKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            Search();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await Task.CompletedTask;
+    }
+}
