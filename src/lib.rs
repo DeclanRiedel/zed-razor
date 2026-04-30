@@ -2,8 +2,8 @@ use std::env;
 use std::path::Path;
 use zed_extension_api::{self as zed, serde_json, LanguageServerId, Result, Worktree};
 
-const ROSLYN_PACKAGE_NAME: &str = "Microsoft.CodeAnalysis.LanguageServer";
-const ROSLYN_VERSION: &str = "5.0.0-1.25277.114";
+const ROSLYN_PACKAGE_NAME: &str = "roslyn-language-server";
+const ROSLYN_VERSION: &str = "5.5.0-2.26103.6";
 const RAZOR_EXTENSION_VERSION: &str = "10.0.0-preview.25277.114";
 
 struct RazorExtension {
@@ -61,7 +61,7 @@ impl RazorExtension {
         let roslyn_dir = self.roslyn_dir();
         let binary_name = Self::get_binary_name()?;
         let binary_rel = format!(
-            "{}/content/LanguageServer/{}/{}",
+            "{}/tools/net10.0/{}/{}",
             roslyn_dir, platform, binary_name
         );
 
@@ -164,6 +164,7 @@ impl zed::Extension for RazorExtension {
         let mut args = vec![
             "--stdio".to_string(),
             "--logLevel=Information".to_string(),
+            "--autoLoadProjects".to_string(),
         ];
 
         if language_server_id.as_ref() == "roslyn-razor" {
