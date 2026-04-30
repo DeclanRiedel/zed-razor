@@ -1,6 +1,6 @@
 use std::env;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use zed_extension_api::{self as zed, serde_json, LanguageServerId, Result, Worktree};
 
 const ROSLYN_PACKAGE_NAME: &str = "roslyn-language-server";
@@ -220,15 +220,27 @@ impl zed::Extension for RazorExtension {
 
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
                 let is_local = razor_path.ends_with("razor-dlls");
-                let prefix = if is_local { "" } else { "/content/" };
+                let razor = PathBuf::from(&razor_path);
+                let (compiler_dll, extension_dll) = if is_local {
+                    (
+                        razor.join("Microsoft.CodeAnalysis.Razor.Compiler.dll"),
+                        razor.join("Microsoft.VisualStudioCode.RazorExtension.dll"),
+                    )
+                } else {
+                    (
+                        razor
+                            .join("content")
+                            .join("Microsoft.CodeAnalysis.Razor.Compiler.dll"),
+                        razor
+                            .join("content")
+                            .join("Microsoft.VisualStudioCode.RazorExtension.dll"),
+                    )
+                };
                 args.push(format!(
-                    "--razorSourceGenerator={}/{}Microsoft.CodeAnalysis.Razor.Compiler.dll",
-                    razor_path, prefix
+                    "--razorSourceGenerator={}",
+                    compiler_dll.to_string_lossy()
                 ));
-                args.push(format!(
-                    "--extension={}/{}Microsoft.VisualStudioCode.RazorExtension.dll",
-                    razor_path, prefix
-                ));
+                args.push(format!("--extension={}", extension_dll.to_string_lossy()));
             }
         }
 
