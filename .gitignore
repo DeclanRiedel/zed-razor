@@ -9,6 +9,9 @@ Cargo.lock
 # Zed extension output
 *.wasm
 
+# Stale grammar directory (real one is tree-sitter-razor/)
+grammars/razor/
+
 # Downloaded at runtime by the extension
 roslyn-razor/
 razor-extension/
