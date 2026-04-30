@@ -220,7 +220,7 @@ impl zed::Extension for RazorExtension {
 
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
                 let is_local = razor_path.ends_with("razor-dlls");
-                let prefix = if is_local { "" } else { "/content" };
+                let prefix = if is_local { "" } else { "/content/" };
                 args.push(format!(
                     "--razorSourceGenerator={}/{}Microsoft.CodeAnalysis.Razor.Compiler.dll",
                     razor_path, prefix
