@@ -7,8 +7,6 @@
   "inherits"
   "layout"
   "attribute"
-  "code"
-  "functions"
   "namespace"
   "using"
   "typeparam"
@@ -143,8 +141,8 @@
 ; Razor directive attributes - match the entire node
 (razor_directive_attribute) @keyword
 
-; Standard attributes
-(standard_attribute
+; Attributes
+(attribute
   name: (attribute_name) @attribute)
 
 ; Rendermode directive

@@ -16,12 +16,10 @@
 ) @item
 
 (code_directive
-  "code" @name
   (#set! kind "Module")
 ) @item
 
 (functions_directive
-  "functions" @name
   (#set! kind "Module")
 ) @item
 

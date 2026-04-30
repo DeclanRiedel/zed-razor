@@ -32,7 +32,7 @@
 )
 
 (if_statement
-  body: (element) @indent
+  body: (normal_element) @indent
 )
 
 (foreach_statement
@@ -40,7 +40,7 @@
 )
 
 (foreach_statement
-  body: (element) @indent
+  body: (normal_element) @indent
 )
 
 (for_statement
@@ -48,7 +48,7 @@
 )
 
 (for_statement
-  body: (element) @indent
+  body: (normal_element) @indent
 )
 
 (while_statement
@@ -56,7 +56,7 @@
 )
 
 (while_statement
-  body: (element) @indent
+  body: (normal_element) @indent
 )
 
 (switch_statement) @indent
