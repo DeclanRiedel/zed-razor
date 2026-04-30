@@ -94,6 +94,21 @@ impl RazorExtension {
     }
 
     fn get_or_download_razor_dlls(&mut self) -> Result<String> {
+        let local_dir = "razor-dlls";
+        let local_ext = format!("{}/Microsoft.VisualStudioCode.RazorExtension.dll", local_dir);
+        let local_compiler = format!("{}/Microsoft.CodeAnalysis.Razor.Compiler.dll", local_dir);
+
+        if Path::new(&local_ext).exists() && Path::new(&local_compiler).exists() {
+            if !self.did_find_razor {
+                self.did_find_razor = true;
+            }
+            return Ok(env::current_dir()
+                .unwrap()
+                .join(local_dir)
+                .to_string_lossy()
+                .to_string());
+        }
+
         let razor_dir = self.razor_dir();
         let extension_dll = format!(
             "{}/content/Microsoft.VisualStudioCode.RazorExtension.dll",
@@ -174,13 +189,15 @@ impl zed::Extension for RazorExtension {
             args.push(format!("--extensionLogDirectory={}", log_dir.to_string_lossy()));
 
             if let Ok(razor_path) = self.get_or_download_razor_dlls() {
+                let is_local = razor_path.ends_with("razor-dlls");
+                let prefix = if is_local { "" } else { "/content" };
                 args.push(format!(
-                    "--razorSourceGenerator={}/content/Microsoft.CodeAnalysis.Razor.Compiler.dll",
-                    razor_path
+                    "--razorSourceGenerator={}/{}Microsoft.CodeAnalysis.Razor.Compiler.dll",
+                    razor_path, prefix
                 ));
                 args.push(format!(
-                    "--extension={}/content/Microsoft.VisualStudioCode.RazorExtension.dll",
-                    razor_path
+                    "--extension={}/{}Microsoft.VisualStudioCode.RazorExtension.dll",
+                    razor_path, prefix
                 ));
             }
         }
