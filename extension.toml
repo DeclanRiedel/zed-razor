@@ -14,5 +14,5 @@ languages = ["Razor"]
 "Razor" = "razor"
 
 [grammars.razor]
-repository = "file:///C:/Users/decla/work/zed-razor-lsp/grammars/tree-sitter-razor"
-rev = "c7eb4bc2ba83e392788f83eca8542a1587c7149e"
+repository = "file:///home/declan/personal/zed-razor-lsp/grammars/tree-sitter-razor"
+rev = "8083eb20e0517ea80d7b29717c89885b92cd5031"
