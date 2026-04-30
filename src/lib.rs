@@ -3,8 +3,8 @@ use std::path::Path;
 use zed_extension_api::{self as zed, serde_json, LanguageServerId, Result, Worktree};
 
 const ROSLYN_PACKAGE_NAME: &str = "Microsoft.CodeAnalysis.LanguageServer";
-const ROSLYN_VERSION: &str = "4.13.0-3.25252.6";
-const RAZOR_EXTENSION_VERSION: &str = "10.0.0";
+const ROSLYN_VERSION: &str = "5.0.0-1.25277.114";
+const RAZOR_EXTENSION_VERSION: &str = "10.0.0-preview.25277.114";
 
 struct RazorExtension {
     cached_roslyn_path: Option<String>,
