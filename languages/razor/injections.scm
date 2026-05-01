@@ -69,117 +69,58 @@
 
 ; Inject C# into control structure conditions
 (if_statement
-  condition: (csharp_expression_content) @injection.content
+  "(" @injection.content.start
+  ")" @injection.content.end
+  (#set! injection.language "csharp")
+)
+
+(for_statement
+  "(" @injection.content.start
+  ")" @injection.content.end
+  (#set! injection.language "csharp")
+)
+
+(foreach_statement
+  "(" @injection.content.start
+  ")" @injection.content.end
   (#set! injection.language "csharp")
 )
 
 (while_statement
-  condition: (csharp_expression_content) @injection.content
+  "(" @injection.content.start
+  ")" @injection.content.end
   (#set! injection.language "csharp")
 )
 
-(for_statement
-  initializer: (csharp_expression_content) @injection.content
+(using_statement
+  "(" @injection.content.start
+  ")" @injection.content.end
   (#set! injection.language "csharp")
 )
 
-(for_statement
-  condition: (csharp_expression_content) @injection.content
+(lock_statement
+  "(" @injection.content.start
+  ")" @injection.content.end
   (#set! injection.language "csharp")
 )
 
-(for_statement
-  iterator: (csharp_expression_content) @injection.content
+(switch_statement
+  "(" @injection.content.start
+  ")" @injection.content.end
   (#set! injection.language "csharp")
 )
 
 ; Inject C# into catch clauses
 (catch_clause
-  exception_type: (csharp_type) @injection.content
+  "(" @injection.content.start
+  ")" @injection.content.end
   (#set! injection.language "csharp")
-)
-
-; Inject C# into control structure code bodies
-(if_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(if_statement
-  else_body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(foreach_statement
-  item_type: (csharp_type) @injection.content
-  (#set! injection.language "csharp"))
-
-(foreach_statement
-  collection: (csharp_expression_content) @injection.content
-  (#set! injection.language "csharp"))
-
-(foreach_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(for_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(while_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(using_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(lock_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
 )
 
 ; Inject C# into switch label values
 (switch_label
   value: (csharp_expression_content) @injection.content
   (#set! injection.language "csharp")
-)
-
-; Inject C# into switch section string literals
-(switch_section
-  (string_literal) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-; Inject C# into try/catch/finally bodies
-(try_statement
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(catch_clause
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
-)
-
-(finally_clause
-  body: (csharp_block_content) @injection.content
-  (#set! injection.language "csharp")
-  (#set! injection.combined)
 )
 
 ; Inject CSS into <style> elements

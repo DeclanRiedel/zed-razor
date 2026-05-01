@@ -901,6 +901,10 @@
         {
           "type": "csharp_identifier",
           "named": true
+        },
+        {
+          "type": "member_access",
+          "named": true
         }
       ]
     }
@@ -1137,6 +1141,10 @@
         },
         {
           "type": "route_parameter",
+          "named": true
+        },
+        {
+          "type": "route_text",
           "named": true
         }
       ]
@@ -1461,6 +1469,10 @@
     "named": false
   },
   {
+    "type": "*",
+    "named": false
+  },
+  {
     "type": "*@",
     "named": false
   },
@@ -1506,6 +1518,10 @@
   },
   {
     "type": "?",
+    "named": false
+  },
+  {
+    "type": "?.",
     "named": false
   },
   {
@@ -1639,6 +1655,10 @@
   {
     "type": "rendermode",
     "named": false
+  },
+  {
+    "type": "route_text",
+    "named": true
   },
   {
     "type": "static",

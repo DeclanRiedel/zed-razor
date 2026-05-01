@@ -9,7 +9,8 @@ Simple page directive
 (document
   (directive
     (page_directive
-      route: (route_template))))
+      route: (route_template
+        (route_text)))))
 
 ================================================================================
 Page directive with route parameter
@@ -23,6 +24,7 @@ Page directive with route parameter
   (directive
     (page_directive
       route: (route_template
+        (route_text)
         (route_parameter
           name: (identifier))))))
 
@@ -38,6 +40,7 @@ Page directive with constrained route parameter
   (directive
     (page_directive
       route: (route_template
+        (route_text)
         (route_parameter
           name: (identifier)
           constraint: (identifier))))))
@@ -54,6 +57,7 @@ Page directive with optional route parameter
   (directive
     (page_directive
       route: (route_template
+        (route_text)
         (route_parameter
           name: (identifier))))))
 
@@ -69,6 +73,7 @@ Page directive with catch-all
   (directive
     (page_directive
       route: (route_template
+        (route_text)
         (route_parameter
           name: (identifier))))))
 
@@ -191,8 +196,9 @@ Inline expression - member access
       open_tag: (start_tag
         name: (tag_name))
       (inline_expression
-        identifier: (csharp_identifier))
-      (text)
+        access: (member_access
+          (csharp_identifier)
+          (csharp_identifier)))
       close_tag: (end_tag
         name: (tag_name))))))
 
@@ -629,8 +635,10 @@ Method call in expression
       open_tag: (start_tag
         name: (tag_name))
       (inline_expression
-        identifier: (csharp_identifier))
-      (text)
+        call: (method_call
+          (member_access
+            (csharp_identifier)
+            (csharp_identifier))))
       close_tag: (end_tag
         name: (tag_name))))))
 

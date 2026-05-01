@@ -22,5 +22,12 @@ razor-dlls/
 # Node (tree-sitter CLI)
 node_modules/
 
+# Local .NET build output
+**/bin/
+**/obj/
+
+# IDE
+.idea/
+
 # OS
 .DS_Store

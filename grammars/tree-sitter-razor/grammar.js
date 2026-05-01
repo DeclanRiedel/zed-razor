@@ -72,15 +72,18 @@ module.exports = grammar({
     route_template: $ => seq(
       '"',
       repeat(choice(
-        /[^{"\\]+/,
+        $.route_text,
         $.route_parameter,
         $.escape_sequence,
       )),
       '"'
     ),
 
+    route_text: $ => /[^{"\\]+/,
+
     route_parameter: $ => seq(
       '{',
+      optional('*'),
       field('name', $.identifier),
       optional(seq(':', field('constraint', $.identifier))),
       optional('?'),
@@ -186,9 +189,9 @@ module.exports = grammar({
     inline_expression: $ => seq(
       '@',
       choice(
-        field('identifier', $.csharp_identifier),
-        field('access', $.member_access),
         field('call', $.method_call),
+        field('access', $.member_access),
+        field('identifier', $.csharp_identifier),
       )
     ),
 
@@ -247,11 +250,14 @@ module.exports = grammar({
 
     member_access: $ => seq(
       $.csharp_identifier,
-      repeat1(seq('.', $.csharp_identifier)),
+      repeat1(seq(choice('.', '?.'), $.csharp_identifier)),
     ),
 
     method_call: $ => seq(
-      $.csharp_identifier,
+      choice(
+        $.csharp_identifier,
+        $.member_access,
+      ),
       '(',
       optional($.argument_list),
       ')',

@@ -41,6 +41,7 @@
   "catch"
   "finally"
   "lock"
+  "using"
   "in"
 ] @keyword.control
 
@@ -84,11 +85,24 @@
 
 ; Page directive route template
 (page_directive
-  route: (route_template) @string.special.path)
+  route: (route_template
+    "\"" @string
+    (route_text) @string
+    "\"" @string))
 
 ; Route parameters inside templates
 (route_parameter
   name: (identifier) @variable.parameter)
+
+(route_parameter
+  "{" @punctuation.bracket
+  "}" @punctuation.bracket)
+
+(route_parameter
+  "*" @operator)
+
+(route_parameter
+  constraint: (identifier) @type)
 
 ; Directives with fields
 (inject_directive
@@ -207,4 +221,10 @@
 
 ; Component tags (PascalCase) override tag -> type
 (tag_name) @type
-(#match? @type "^[A-Z][A-Za-z0-9\\-\\.]*[A-Z]")
+(#match? @type "^[A-Z][A-Za-z0-9\\-\\.]*$")
+
+(code_directive
+  "@code" @keyword)
+
+(functions_directive
+  "@functions" @keyword)

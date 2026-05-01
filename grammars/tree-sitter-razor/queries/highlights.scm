@@ -44,6 +44,7 @@
   "catch"
   "finally"
   "lock"
+  "using"
   "in"
 ] @keyword.control
 
@@ -78,8 +79,22 @@
 (escape_sequence) @string.escape
 
 ; Route template
-(route_template) @string.special.path
+(route_template
+  "\"" @string
+  (route_text) @string
+  "\"" @string)
+
 (route_parameter) @variable.parameter
+
+(route_parameter
+  "{" @punctuation.bracket
+  "}" @punctuation.bracket)
+
+(route_parameter
+  "*" @operator)
+
+(route_parameter
+  constraint: (identifier) @type)
 
 ; HTML tags
 (tag_name) @tag
@@ -115,7 +130,13 @@
 
 ; Component tags (PascalCase)
 (tag_name
-  (#match? tag_name "^[A-Z][A-Za-z0-9\\-\\.]*[A-Z]")) @type
+  (#match? tag_name "^[A-Z][A-Za-z0-9\\-\\.]*$")) @type
+
+(code_directive
+  "@code" @keyword)
+
+(functions_directive
+  "@functions" @keyword)
 
 ; Method calls
 (method_call
