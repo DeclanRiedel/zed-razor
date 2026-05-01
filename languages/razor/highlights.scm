@@ -72,6 +72,16 @@
 (csharp_type) @type
 (csharp_identifier) @variable
 
+; var keyword in type position
+(csharp_type
+  (csharp_identifier) @keyword
+  (#match? @keyword "^var$"))
+
+; Interface types (I-prefixed)
+(csharp_type
+  (csharp_identifier) @type.interface
+  (#match? @type.interface "^I[A-Z]"))
+
 ; Page directive route template
 (page_directive
   route: (route_template) @string.special.path)

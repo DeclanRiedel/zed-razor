@@ -61,6 +61,16 @@
 (csharp_identifier) @variable
 (identifier_path) @namespace
 
+; var keyword in type position
+(csharp_type
+  (csharp_identifier) @keyword
+  (#match? @keyword "^var$"))
+
+; Interface types (I-prefixed)
+(csharp_type
+  (csharp_identifier) @type.interface
+  (#match? @type.interface "^I[A-Z]"))
+
 ; String literals
 (string_literal) @string
 
@@ -137,3 +147,7 @@
 (switch_label
   "case" @keyword.control
   "default" @keyword.control)
+
+; Attribute directive
+(attribute_directive
+  type: (csharp_type) @attribute)

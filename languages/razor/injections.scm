@@ -113,6 +113,14 @@
 )
 
 (foreach_statement
+  item_type: (csharp_type) @injection.content
+  (#set! injection.language "csharp"))
+
+(foreach_statement
+  collection: (csharp_expression_content) @injection.content
+  (#set! injection.language "csharp"))
+
+(foreach_statement
   body: (csharp_block_content) @injection.content
   (#set! injection.language "csharp")
   (#set! injection.combined)
