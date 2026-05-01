@@ -36,4 +36,3 @@
 ## File Types
 
 - This extension covers `.razor` and `.cshtml` only.
-- `.csproj`, `.cs`, `.sln` are handled by Zed's built-in C# extension. Do not add them here.

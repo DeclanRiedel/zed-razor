@@ -15,7 +15,16 @@ struct RazorExtension {
 fn normalize_path(path: String) -> String {
     let (os, _) = zed::current_platform();
     if matches!(os, zed::Os::Windows) {
-        path.replace('/', "\\")
+        let mut p = path.replace('/', "\\");
+        // WASM returns paths like /C:/Users/... → remove leading \ before drive letter
+        if p.starts_with('\\') && p.len() > 2 && p.as_bytes()[2] == b':' {
+            p.remove(0);
+        }
+        // Ensure backslash after drive letter: C:Users\... → C:\Users\...
+        if p.len() > 2 && p.as_bytes()[1] == b':' && p.as_bytes()[2] != b'\\' {
+            p.insert(2, '\\');
+        }
+        p
     } else {
         path
     }
