@@ -1,18 +1,3 @@
-; Directive keywords (general)
-[
-  "inject"
-  "model"
-  "implements"
-  "inherits"
-  "layout"
-  "attribute"
-  "namespace"
-  "typeparam"
-  "preservewhitespace"
-  "rendermode"
-  "static"
-] @keyword
-
 ; @page is a route declaration
 (page_directive
   "page" @attribute)
@@ -26,24 +11,6 @@
 
 (using_directive
   "namespace" @keyword)
-
-; Control structure keywords
-[
-  "if"
-  "else"
-  "foreach"
-  "for"
-  "while"
-  "switch"
-  "case"
-  "default"
-  "try"
-  "catch"
-  "finally"
-  "lock"
-  "using"
-  "in"
-] @keyword.control
 
 ; Boolean literals
 [
@@ -84,11 +51,13 @@
   (#match? @type.interface "^I[A-Z]"))
 
 ; Page directive route template
-(page_directive
-  route: (route_template
-    "\"" @string
-    (route_text) @string
-    "\"" @string))
+(route_template
+  "\"" @string)
+
+(route_template
+  "\"" @string)
+
+(route_text) @string
 
 ; Route parameters inside templates
 (route_parameter
@@ -106,26 +75,53 @@
 
 ; Directives with fields
 (inject_directive
+  "inject" @keyword
   type: (csharp_type) @type
   name: (csharp_identifier) @variable)
 
 (model_directive
+  "model" @keyword
   type: (csharp_type) @type)
 
 (implements_directive
+  "implements" @keyword
   type: (csharp_type) @type)
 
 (inherits_directive
+  "inherits" @keyword
   type: (csharp_type) @type)
 
 (layout_directive
+  "layout" @keyword
   path: (string_literal) @string.special.path)
 
 (layout_directive
+  "layout" @keyword
   type: (csharp_type) @type)
 
 (namespace_directive
+  "namespace" @keyword
   name: (identifier_path) @type)
+
+(typeparam_directive
+  "typeparam" @keyword
+  name: (csharp_identifier) @type)
+
+(preservewhitespace_directive
+  "preservewhitespace" @keyword)
+
+(rendermode_directive
+  "rendermode" @keyword
+  mode: (csharp_identifier) @type)
+
+(using_directive
+  "using" @keyword.import)
+
+(using_directive
+  "static" @keyword)
+
+(using_directive
+  "namespace" @keyword)
 
 ; HTML elements
 (tag_name) @tag
@@ -138,9 +134,6 @@
 
 ; String literals
 (string_literal) @string
-
-; Escape sequences in strings
-(escape_sequence) @string.escape
 
 ; HTML element brackets
 (normal_element
@@ -164,9 +157,12 @@
 (if_statement
   "if" @keyword.control)
 
+(if_statement
+  "else" @keyword.control)
+
 (foreach_statement
   "foreach" @keyword.control
-  item: (csharp_identifier) @variable)
+  "in" @keyword.control)
 
 (for_statement
   "for" @keyword.control)
@@ -176,6 +172,21 @@
 
 (switch_statement
   "switch" @keyword.control)
+
+(using_statement
+  "using" @keyword.control)
+
+(try_statement
+  "try" @keyword.control)
+
+(catch_clause
+  "catch" @keyword.control)
+
+(finally_clause
+  "finally" @keyword.control)
+
+(lock_statement
+  "lock" @keyword.control)
 
 ; Method calls
 (method_call
@@ -197,16 +208,9 @@
 (attribute
   name: (attribute_name) @attribute)
 
-; Rendermode directive
-(rendermode_directive
-  mode: (csharp_identifier) @type)
-
-; Typeparam directive
-(typeparam_directive
-  name: (csharp_identifier) @type)
-
 ; Attribute directive
 (attribute_directive
+  "attribute" @keyword
   type: (csharp_type) @attribute)
 
 ; Generic type arguments

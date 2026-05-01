@@ -15,4 +15,4 @@ languages = ["Razor"]
 
 [grammars.razor]
 repository = "https://github.com/DeclanRiedel/tree-sitter-razor"
-rev = "e5bbaf2034674b1486d5519ba936cefa78d115c5"
+rev = "a56866705446771b02bce52857efbc8b0d08f0e9"
