@@ -62,6 +62,23 @@ Page directive with optional route parameter
           name: (identifier))))))
 
 ================================================================================
+Page directive with text before and after parameter
+================================================================================
+
+@page "/products/{id}/edit"
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (page_directive
+      route: (route_template
+        (route_text)
+        (route_parameter
+          name: (identifier))
+        (route_text))))))
+
+================================================================================
 Page directive with catch-all
 ================================================================================
 
