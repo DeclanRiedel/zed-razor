@@ -8,9 +8,69 @@ Simple page directive
 
 (document
   (directive
-    (page_directive))
-  (markup
-    (text)))
+    (page_directive
+      route: (route_template))))
+
+================================================================================
+Page directive with route parameter
+================================================================================
+
+@page "/products/{id}"
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (page_directive
+      route: (route_template
+        (route_parameter
+          name: (identifier))))))
+
+================================================================================
+Page directive with constrained route parameter
+================================================================================
+
+@page "/products/{id:int}"
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (page_directive
+      route: (route_template
+        (route_parameter
+          name: (identifier)
+          constraint: (identifier))))))
+
+================================================================================
+Page directive with optional route parameter
+================================================================================
+
+@page "/search/{query?}"
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (page_directive
+      route: (route_template
+        (route_parameter
+          name: (identifier))))))
+
+================================================================================
+Page directive with catch-all
+================================================================================
+
+@page "/files/{*path}"
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (page_directive
+      route: (route_template
+        (route_parameter
+          name: (identifier))))))
 
 ================================================================================
 Inject directive
@@ -57,9 +117,7 @@ Using directive
   (directive
     (using_directive
       namespace: (identifier_path
-        (csharp_identifier))))
-  (markup
-    (text)))
+        (csharp_identifier)))))
 
 ================================================================================
 Code block
@@ -117,7 +175,7 @@ Inline expression - identifier
       (inline_expression
         identifier: (csharp_identifier))
       close_tag: (end_tag
-        name: (tag_name)))))
+        name: (tag_name))))))
 
 ================================================================================
 Inline expression - member access
@@ -136,7 +194,7 @@ Inline expression - member access
         identifier: (csharp_identifier))
       (text)
       close_tag: (end_tag
-        name: (tag_name)))))
+        name: (tag_name))))))
 
 ================================================================================
 Explicit expression
@@ -154,7 +212,7 @@ Explicit expression
       (explicit_expression
         expression: (csharp_expression_content))
       close_tag: (end_tag
-        name: (tag_name)))))
+        name: (tag_name))))))
 
 ================================================================================
 HTML element with attributes
@@ -178,7 +236,7 @@ HTML element with attributes
             value: (attribute_value))))
       (text)
       close_tag: (end_tag
-        name: (tag_name)))))
+        name: (tag_name))))))
 
 ================================================================================
 Self-closing element
@@ -194,7 +252,7 @@ Self-closing element
       name: (tag_name)
       attribute: (attribute
         name: (attribute_name)
-        value: (attribute_value)))))
+        value: (attribute_value))))))
 
 ================================================================================
 Multiple directives
@@ -209,7 +267,8 @@ Multiple directives
 
 (document
   (directive
-    (page_directive))
+    (page_directive
+      route: (route_template)))
   (markup
     (text))
   (directive
@@ -223,7 +282,7 @@ Multiple directives
         name: (tag_name))
       (text)
       close_tag: (end_tag
-        name: (tag_name)))))
+        name: (tag_name))))))
 
 ================================================================================
 If statement
@@ -240,18 +299,58 @@ If statement
   (control_structure
     (if_statement
       condition: (csharp_expression_content)
-      body: (csharp_block_content)))
-  (markup
-    (text))
-  (markup
-    (normal_element
-      open_tag: (start_tag
-        name: (tag_name))
-      (text)
-      close_tag: (end_tag
-        name: (tag_name))))
-  (markup
-    (text)))
+      body: (csharp_block_content))))
+
+================================================================================
+If else statement
+================================================================================
+
+@if (loading)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>Done!</p>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (if_statement
+      condition: (csharp_expression_content)
+      body: (csharp_block_content)
+      else_body: (csharp_block_content))))
+
+================================================================================
+If else if else chain
+================================================================================
+
+@if (status == "loading")
+{
+    <p>Loading data...</p>
+}
+else if (status == "error")
+{
+    <p class="text-danger">An error occurred!</p>
+}
+else
+{
+    <p class="text-success">Data loaded successfully.</p>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (if_statement
+      condition: (csharp_expression_content)
+      body: (csharp_block_content)
+      else_body: (if_statement
+        condition: (csharp_expression_content)
+        body: (csharp_block_content)
+        else_body: (csharp_block_content)))))
 
 ================================================================================
 Foreach loop
@@ -304,7 +403,7 @@ Nested code blocks
   (code_directive
     body: (csharp_block_content
       (csharp_block_content
-        (csharp_block_content)))))
+        (csharp_block_content))))))
 
 ================================================================================
 Model directive
@@ -345,9 +444,7 @@ Namespace directive
   (directive
     (namespace_directive
       name: (identifier_path
-        (csharp_identifier))))
-  (markup
-    (text)))
+        (csharp_identifier)))))
 
 ================================================================================
 Attribute directive
@@ -361,10 +458,7 @@ Attribute directive
   (directive
     (attribute_directive
       type: (csharp_type
-        (csharp_identifier
-          (MISSING "csharp_identifier_token1")))))
-  (markup
-    (text)))
+        (csharp_identifier)))))
 
 ================================================================================
 Implements directive
@@ -454,7 +548,7 @@ Method call in expression
         identifier: (csharp_identifier))
       (text)
       close_tag: (end_tag
-        name: (tag_name)))))
+        name: (tag_name))))))
 
 ================================================================================
 Ternary expression
@@ -467,3 +561,158 @@ Ternary expression
 (document
   (explicit_expression
     expression: (csharp_expression_content)))
+
+================================================================================
+Switch statement with cases
+================================================================================
+
+@switch (currentView)
+{
+    case "list":
+        <p>Showing list view</p>
+        break;
+    case "grid":
+        <p>Showing grid view</p>
+        break;
+    default:
+        <p>Unknown view</p>
+        break;
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (switch_statement
+      value: (csharp_expression_content)
+      (switch_section
+        (switch_label
+          value: (csharp_expression_content))
+        body: (csharp_block_content))
+      (switch_section
+        (switch_label
+          value: (csharp_expression_content))
+        body: (csharp_block_content))
+      (switch_section
+        (switch_label)
+        body: (csharp_block_content)))))
+
+================================================================================
+Try catch finally
+================================================================================
+
+@try
+{
+    var result = DoWork();
+}
+catch (InvalidOperationException)
+{
+    <p>Error</p>
+}
+finally
+{
+    <p>Done</p>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (try_statement
+      body: (csharp_block_content)
+      (catch_clause
+        exception_type: (csharp_type
+          (csharp_identifier))
+        body: (csharp_block_content))
+      (finally_clause
+        body: (csharp_block_content)))))
+
+================================================================================
+For loop with nested if else
+================================================================================
+
+@for (int i = 0; i < 10; i++)
+{
+    var pageNum = i;
+    <span>@i</span>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (for_statement
+      initializer: (csharp_expression_content)
+      condition: (csharp_expression_content)
+      iterator: (csharp_expression_content)
+      body: (csharp_block_content))))
+
+================================================================================
+While loop
+================================================================================
+
+@while (counter < 10)
+{
+    counter++;
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (while_statement
+      condition: (csharp_expression_content)
+      body: (csharp_block_content))))
+
+================================================================================
+Using statement
+================================================================================
+
+@using (var reader = new StreamReader())
+{
+    <p>Reading...</p>
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (control_structure
+    (using_statement
+      resource: (csharp_expression_content)
+      body: (csharp_block_content))))
+
+================================================================================
+Lock statement
+================================================================================
+
+@{
+    lock (_lock)
+    {
+        <p>Thread-safe</p>
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (code_block
+    body: (csharp_block_content
+      (csharp_block_content))))
+
+================================================================================
+String with escape sequence
+================================================================================
+
+@code {
+    var msg = "Hello\tWorld\n";
+}
+
+--------------------------------------------------------------------------------
+
+(document
+  (code_directive
+    body: (csharp_block_content
+      (string_literal
+        (escape_sequence))
+      (string_literal
+        (escape_sequence)))))

@@ -12,6 +12,7 @@ module.exports = grammar({
     [$.csharp_type],
     [$.csharp_block_content],
     [$.inline_expression, $.control_structure],
+    [$.switch_section],
   ],
 
   rules: {
@@ -65,7 +66,25 @@ module.exports = grammar({
 
     page_directive: $ => seq(
       'page',
-      optional(field('route', $.string_literal)),
+      optional(field('route', $.route_template)),
+    ),
+
+    route_template: $ => seq(
+      '"',
+      repeat(choice(
+        /[^{"\\]+/,
+        $.route_parameter,
+        $.escape_sequence,
+      )),
+      '"'
+    ),
+
+    route_parameter: $ => seq(
+      '{',
+      field('name', $.identifier),
+      optional(seq(':', field('constraint', $.identifier))),
+      optional('?'),
+      '}'
     ),
 
     inject_directive: $ => seq(
@@ -93,6 +112,7 @@ module.exports = grammar({
       'layout',
       choice(
         field('path', $.string_literal),
+        field('type', $.csharp_type),
         '_null',
       ),
     ),
@@ -105,14 +125,14 @@ module.exports = grammar({
     code_directive: $ => seq(
       '@code',
       '{',
-      field('body', $.csharp_block_content),
+      optional(field('body', $.csharp_block_content)),
       '}'
     ),
 
     functions_directive: $ => seq(
       '@functions',
       '{',
-      field('body', $.csharp_block_content),
+      optional(field('body', $.csharp_block_content)),
       '}'
     ),
 
@@ -139,7 +159,7 @@ module.exports = grammar({
 
     code_block: $ => seq(
       '@{',
-      field('body', $.csharp_block_content),
+      optional(field('body', $.csharp_block_content)),
       '}'
     ),
 
@@ -160,12 +180,12 @@ module.exports = grammar({
 
     csharp_block_content: $ => repeat1(
       choice(
-        /[^{}@"']+/,
+        /[^\s{}@"']+/,
         $.razor_comment,
         $.string_literal,
         $.explicit_expression,
         $.inline_expression,
-        seq('{', $.csharp_block_content, '}'),
+        seq('{', optional($.csharp_block_content), '}'),
       )
     ),
 
@@ -221,9 +241,11 @@ module.exports = grammar({
     argument: $ => /[^,)]+/,
 
     string_literal: $ => choice(
-      seq('"', /[^"]*/, '"'),
-      seq("'", /[^']*/, "'"),
+      seq('"', repeat(choice(/[^"\\]+/, $.escape_sequence)), '"'),
+      seq("'", repeat(choice(/[^'\\]+/, $.escape_sequence)), "'"),
     ),
+
+    escape_sequence: $ => /\\./,
 
     markup: $ => choice(
       $.self_closing_element,
@@ -289,10 +311,10 @@ module.exports = grammar({
       optional(seq(
         '-',
         field('suffix', $.identifier),
-        optional(seq(
-          ':',
-          field('modifier', $.identifier)
-        ))
+      )),
+      optional(seq(
+        ':',
+        field('modifier', $.identifier)
       )),
       optional(seq(
         '=',
@@ -334,14 +356,14 @@ module.exports = grammar({
       field('condition', $.csharp_expression_content),
       ')',
       choice(
-        field('body', $.csharp_block_content),
+        seq('{', optional(field('body', $.csharp_block_content)), '}'),
         field('body', $.normal_element),
         field('body', $.self_closing_element),
       ),
       optional(seq(
         'else',
         choice(
-          field('else_body', $.csharp_block_content),
+          seq('{', optional(field('else_body', $.csharp_block_content)), '}'),
           field('else_body', $.normal_element),
           field('else_body', $.self_closing_element),
           field('else_body', $.if_statement),
@@ -358,7 +380,7 @@ module.exports = grammar({
       field('collection', $.csharp_expression_content),
       ')',
       choice(
-        field('body', $.csharp_block_content),
+        seq('{', optional(field('body', $.csharp_block_content)), '}'),
         field('body', $.normal_element),
         field('body', $.self_closing_element),
       )
@@ -374,7 +396,7 @@ module.exports = grammar({
       field('iterator', $.csharp_expression_content),
       ')',
       choice(
-        field('body', $.csharp_block_content),
+        seq('{', optional(field('body', $.csharp_block_content)), '}'),
         field('body', $.normal_element),
         field('body', $.self_closing_element),
       )
@@ -386,7 +408,7 @@ module.exports = grammar({
       field('condition', $.csharp_expression_content),
       ')',
       choice(
-        field('body', $.csharp_block_content),
+        seq('{', optional(field('body', $.csharp_block_content)), '}'),
         field('body', $.normal_element),
         field('body', $.self_closing_element),
       )
@@ -404,11 +426,16 @@ module.exports = grammar({
 
     switch_section: $ => seq(
       repeat1($.switch_label),
-      choice(
-        field('body', $.csharp_block_content),
-        field('body', $.normal_element),
-        field('body', $.self_closing_element),
-      )
+      repeat(choice(
+        $.normal_element,
+        $.self_closing_element,
+        $.inline_expression,
+        $.explicit_expression,
+        $.code_block,
+        $.control_structure,
+        /[^\s{}@"'<]+/,
+        $.string_literal,
+      ))
     ),
 
     switch_label: $ => seq(
@@ -423,7 +450,7 @@ module.exports = grammar({
       field('resource', $.csharp_expression_content),
       ')',
       choice(
-        field('body', $.csharp_block_content),
+        seq('{', optional(field('body', $.csharp_block_content)), '}'),
         field('body', $.normal_element),
         field('body', $.self_closing_element),
       )
@@ -431,7 +458,9 @@ module.exports = grammar({
 
     try_statement: $ => seq(
       'try',
-      field('body', $.csharp_block_content),
+      '{',
+      optional(field('body', $.csharp_block_content)),
+      '}',
       repeat($.catch_clause),
       optional($.finally_clause)
     ),
@@ -444,12 +473,16 @@ module.exports = grammar({
         optional(field('exception_name', $.csharp_identifier)),
         ')'
       )),
-      field('body', $.csharp_block_content)
+      '{',
+      optional(field('body', $.csharp_block_content)),
+      '}'
     ),
 
     finally_clause: $ => seq(
       'finally',
-      field('body', $.csharp_block_content)
+      '{',
+      optional(field('body', $.csharp_block_content)),
+      '}'
     ),
 
     lock_statement: $ => seq(
@@ -458,7 +491,7 @@ module.exports = grammar({
       field('lock_object', $.csharp_expression_content),
       ')',
       choice(
-        field('body', $.csharp_block_content),
+        seq('{', optional(field('body', $.csharp_block_content)), '}'),
         field('body', $.normal_element),
         field('body', $.self_closing_element),
       )
