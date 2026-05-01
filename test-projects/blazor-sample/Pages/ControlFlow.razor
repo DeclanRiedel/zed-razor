@@ -1,4 +1,4 @@
-@page "/control-flow"
+@page "/control-flow{GUID}"
 @using System.Collections.Generic
 
 <PageTitle>Control Flow Demo</PageTitle>
@@ -6,6 +6,7 @@
 <h1>Control Flow Examples</h1>
 
 @* If/else if/else chain *@
+@* Mixed C# + markup block: if tags still mis-highlight here after query tweaks, that is likely a Razor cohosting limit rather than a simple Tree-sitter miss. *@
 @if (status == "loading")
 {
     <p>Loading data...</p>
@@ -48,6 +49,7 @@ else
 }
 
 @* Switch statement *@
+@* Mixed switch sections are another likely cohosting boundary if later case bodies still color inconsistently. *@
 @switch (currentView)
 {
     case "list":
@@ -65,6 +67,7 @@ else
 }
 
 @* Try/catch/finally *@
+@* Mixed try/catch bodies can force a tradeoff today: preserving HTML tags is easier than full C# semantic color inside the same Razor body. *@
 @try
 {
     var result = items.First(i => i.Price > 100);
@@ -106,6 +109,7 @@ finally
 @* Member access *@
 <p>First item: @items.FirstOrDefault()?.Name</p>
 
+@* @code contains member declarations rather than a normal statement block, so perfect C# highlighting here is not ideal without richer Razor/C# embedding. *@
 @code {
     private string status = "success";
     private string currentView = "list";
@@ -133,4 +137,15 @@ finally
         public string Name { get; set; } = "";
         public decimal Price { get; set; }
     }
+
+    public class Item {
+    public string example {private set;} = "yeah";
+    }
+
+    sealed class X
+
+    {
+int x = 12;
+
+}
 }
