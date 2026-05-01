@@ -86,9 +86,20 @@
   (#set! injection.language "csharp")
 )
 
+(switch_label
+  value: (csharp_expression_content) @injection.content
+  (#set! injection.language "csharp")
+)
+
 ; Inject C# into control structure code bodies
 (if_statement
   body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(if_statement
+  else_body: (csharp_block_content) @injection.content
   (#set! injection.language "csharp")
   (#set! injection.combined)
 )
@@ -118,6 +129,32 @@
 )
 
 (lock_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+; Inject C# into switch section bodies
+(switch_section
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+; Inject C# into try/catch/finally bodies
+(try_statement
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(catch_clause
+  body: (csharp_block_content) @injection.content
+  (#set! injection.language "csharp")
+  (#set! injection.combined)
+)
+
+(finally_clause
   body: (csharp_block_content) @injection.content
   (#set! injection.language "csharp")
   (#set! injection.combined)

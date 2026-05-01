@@ -1,24 +1,34 @@
 ; Razor highlights.scm
 ; Syntax highlighting queries for tree-sitter-razor
 
-; Directive keywords
+; Directive keywords (general)
 [
-  "page"
   "inject"
   "model"
   "implements"
   "inherits"
   "layout"
   "attribute"
-  "code"
-  "functions"
   "namespace"
-  "using"
   "typeparam"
   "preservewhitespace"
   "rendermode"
   "static"
 ] @keyword
+
+; @page is a route declaration
+(page_directive
+  "page" @attribute)
+
+; @using is an import
+(using_directive
+  "using" @keyword.import)
+
+(using_directive
+  "static" @keyword)
+
+(using_directive
+  "namespace" @keyword)
 
 ; Control structure keywords
 [
@@ -30,13 +40,18 @@
   "switch"
   "case"
   "default"
-  "using"
   "try"
   "catch"
   "finally"
   "lock"
   "in"
 ] @keyword.control
+
+; Boolean literals
+[
+  "true"
+  "false"
+] @boolean
 
 ; Razor comment
 (razor_comment) @comment
@@ -48,6 +63,13 @@
 
 ; String literals
 (string_literal) @string
+
+; Escape sequences
+(escape_sequence) @string.escape
+
+; Route template
+(route_template) @string.special.path
+(route_parameter) @variable.parameter
 
 ; HTML tags
 (tag_name) @tag

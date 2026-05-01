@@ -33,7 +33,7 @@
 ) @loop.around
 
 (switch_statement
-  "{" . (_) @conditional.inside . "}"
+  (switch_section)+ @conditional.inside
 ) @conditional.around
 
 ; HTML elements

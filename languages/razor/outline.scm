@@ -1,7 +1,7 @@
 ; Razor outline.scm for Zed
 
 (page_directive
-  route: (string_literal) @name
+  route: (route_template) @name
   (#set! kind "Interface")
 ) @item
 

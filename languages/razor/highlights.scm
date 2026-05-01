@@ -13,11 +13,11 @@
   "static"
 ] @keyword
 
-; @page is a route declaration — highlight as attribute
+; @page is a route declaration
 (page_directive
   "page" @attribute)
 
-; @using is an import — highlight as import keyword
+; @using is an import
 (using_directive
   "using" @keyword.import)
 
@@ -74,7 +74,11 @@
 
 ; Page directive route template
 (page_directive
-  route: (string_literal) @string.special.path)
+  route: (route_template) @string.special.path)
+
+; Route parameters inside templates
+(route_parameter
+  name: (identifier) @variable.parameter)
 
 ; Directives with fields
 (inject_directive
@@ -93,6 +97,9 @@
 (layout_directive
   path: (string_literal) @string.special.path)
 
+(layout_directive
+  type: (csharp_type) @type)
+
 (namespace_directive
   name: (identifier_path) @type)
 
@@ -107,6 +114,9 @@
 
 ; String literals
 (string_literal) @string
+
+; Escape sequences in strings
+(escape_sequence) @string.escape
 
 ; HTML element brackets
 (normal_element
@@ -156,6 +166,9 @@
   "@" @punctuation.special
   directive: (identifier) @keyword)
 
+(razor_directive_attribute
+  modifier: (identifier) @attribute)
+
 ; Attributes
 (attribute
   name: (attribute_name) @attribute)
@@ -182,6 +195,6 @@
   "[" @punctuation.bracket
   "]" @punctuation.bracket)
 
-; Component tags (PascalCase) override tag → type
+; Component tags (PascalCase) override tag -> type
 (tag_name) @type
 (#match? @type "^[A-Z][A-Za-z0-9\\-\\.]*[A-Z]")
