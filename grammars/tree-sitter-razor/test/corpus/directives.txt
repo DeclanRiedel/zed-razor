@@ -299,7 +299,13 @@ If statement
   (control_structure
     (if_statement
       condition: (csharp_expression_content)
-      body: (csharp_block_content))))
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 If else statement
@@ -320,8 +326,20 @@ else
   (control_structure
     (if_statement
       condition: (csharp_expression_content)
-      body: (csharp_block_content)
-      else_body: (csharp_block_content))))
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))
+      else_body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 If else if else chain
@@ -346,11 +364,35 @@ else
   (control_structure
     (if_statement
       condition: (csharp_expression_content)
-      body: (csharp_block_content)
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))
       else_body: (if_statement
         condition: (csharp_expression_content)
-        body: (csharp_block_content)
-        else_body: (csharp_block_content)))))
+        body: (csharp_block_content
+          (normal_element
+            open_tag: (start_tag
+              name: (tag_name)
+              attribute: (attribute
+                name: (attribute_name)
+                value: (attribute_value)))
+            (text)
+            close_tag: (end_tag
+              name: (tag_name)))))
+        else_body: (csharp_block_content
+          (normal_element
+            open_tag: (start_tag
+              name: (tag_name)
+              attribute: (attribute
+                name: (attribute_name)
+                value: (attribute_value)))
+            (text)
+            close_tag: (end_tag
+              name: (tag_name)))))))))
 
 ================================================================================
 Foreach loop
@@ -370,20 +412,15 @@ Foreach loop
         (csharp_identifier))
       item: (csharp_identifier)
       collection: (csharp_expression_content)
-      body: (csharp_block_content)))
-  (markup
-    (text))
-  (markup
-    (normal_element
-      open_tag: (start_tag
-        name: (tag_name))
-      (inline_expression
-        identifier: (csharp_identifier))
-      (text)
-      close_tag: (end_tag
-        name: (tag_name))))
-  (markup
-    (text)))
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (inline_expression
+            identifier: (csharp_identifier))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 Nested code blocks
@@ -451,6 +488,53 @@ Attribute directive
 ================================================================================
 
 @attribute [Authorize]
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (attribute_directive
+      type: (csharp_type
+        (csharp_identifier)))))
+
+================================================================================
+Attribute directive with target
+================================================================================
+
+@attribute [assembly: InternalsVisibleTo("Tests")]
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (attribute_directive
+      target: (identifier)
+      type: (csharp_type
+        (csharp_identifier))
+      arguments: (attribute_arguments
+        (string_literal)))))
+
+================================================================================
+Attribute directive with arguments
+================================================================================
+
+@attribute [Authorize(Roles = "Admin")]
+
+--------------------------------------------------------------------------------
+
+(document
+  (directive
+    (attribute_directive
+      type: (csharp_type
+        (csharp_identifier))
+      arguments: (attribute_arguments
+        (string_literal)))))
+
+================================================================================
+Attribute directive without brackets
+================================================================================
+
+@attribute ObsoleteAttribute
 
 --------------------------------------------------------------------------------
 
@@ -588,14 +672,29 @@ Switch statement with cases
       (switch_section
         (switch_label
           value: (csharp_expression_content))
-        body: (csharp_block_content))
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))
       (switch_section
         (switch_label
           value: (csharp_expression_content))
-        body: (csharp_block_content))
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))
       (switch_section
         (switch_label)
-        body: (csharp_block_content)))))
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 Try catch finally
@@ -623,9 +722,21 @@ finally
       (catch_clause
         exception_type: (csharp_type
           (csharp_identifier))
-        body: (csharp_block_content))
+        body: (csharp_block_content
+          (normal_element
+            open_tag: (start_tag
+              name: (tag_name))
+            (text)
+            close_tag: (end_tag
+              name: (tag_name)))))
       (finally_clause
-        body: (csharp_block_content)))))
+        body: (csharp_block_content
+          (normal_element
+            open_tag: (start_tag
+              name: (tag_name))
+            (text)
+            close_tag: (end_tag
+              name: (tag_name))))))))
 
 ================================================================================
 For loop with nested if else
@@ -645,7 +756,14 @@ For loop with nested if else
       initializer: (csharp_expression_content)
       condition: (csharp_expression_content)
       iterator: (csharp_expression_content)
-      body: (csharp_block_content))))
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (inline_expression
+            identifier: (csharp_identifier))
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 While loop
@@ -679,7 +797,13 @@ Using statement
   (control_structure
     (using_statement
       resource: (csharp_expression_content)
-      body: (csharp_block_content))))
+      body: (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 Lock statement
@@ -697,7 +821,13 @@ Lock statement
 (document
   (code_block
     body: (csharp_block_content
-      (csharp_block_content))))
+      (csharp_block_content
+        (normal_element
+          open_tag: (start_tag
+            name: (tag_name))
+          (text)
+          close_tag: (end_tag
+            name: (tag_name)))))))
 
 ================================================================================
 String with escape sequence
