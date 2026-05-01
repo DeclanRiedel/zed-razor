@@ -119,7 +119,27 @@ module.exports = grammar({
 
     attribute_directive: $ => seq(
       'attribute',
-      field('type', $.csharp_type),
+      choice(
+        seq(
+          '[',
+          optional(seq(field('target', $.identifier), ':')),
+          field('type', $.csharp_type),
+          optional(field('arguments', $.attribute_arguments)),
+          ']'
+        ),
+        field('type', $.csharp_type),
+      )
+    ),
+
+    attribute_arguments: $ => seq(
+      '(',
+      repeat(choice(
+        /[^()"\\]+/,
+        $.escape_sequence,
+        $.string_literal,
+        $.attribute_arguments,
+      )),
+      ')'
     ),
 
     code_directive: $ => seq(
@@ -180,12 +200,16 @@ module.exports = grammar({
 
     csharp_block_content: $ => repeat1(
       choice(
-        /[^\s{}@"']+/,
         $.razor_comment,
         $.string_literal,
         $.explicit_expression,
         $.inline_expression,
+        $.normal_element,
+        $.self_closing_element,
+        $.control_structure,
         seq('{', optional($.csharp_block_content), '}'),
+        /[^{}@"'<\s]+/,
+        '<',
       )
     ),
 
@@ -433,8 +457,9 @@ module.exports = grammar({
         $.explicit_expression,
         $.code_block,
         $.control_structure,
-        /[^\s{}@"'<]+/,
+        /[^{}@"'<\s]+/,
         $.string_literal,
+        '<',
       ))
     ),
 

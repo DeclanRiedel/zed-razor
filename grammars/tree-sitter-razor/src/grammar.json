@@ -434,12 +434,116 @@
           "value": "attribute"
         },
         {
-          "type": "FIELD",
-          "name": "type",
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "["
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "FIELD",
+                          "name": "target",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "identifier"
+                          }
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ":"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "FIELD",
+                  "name": "type",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "csharp_type"
+                  }
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "arguments",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "attribute_arguments"
+                      }
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                },
+                {
+                  "type": "STRING",
+                  "value": "]"
+                }
+              ]
+            },
+            {
+              "type": "FIELD",
+              "name": "type",
+              "content": {
+                "type": "SYMBOL",
+                "name": "csharp_type"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "attribute_arguments": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "("
+        },
+        {
+          "type": "REPEAT",
           "content": {
-            "type": "SYMBOL",
-            "name": "csharp_type"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "[^()\"\\\\]+"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "escape_sequence"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "string_literal"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "attribute_arguments"
+              }
+            ]
           }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
         }
       ]
     },
@@ -701,10 +805,6 @@
         "type": "CHOICE",
         "members": [
           {
-            "type": "PATTERN",
-            "value": "[^\\s{}@\"']+"
-          },
-          {
             "type": "SYMBOL",
             "name": "razor_comment"
           },
@@ -719,6 +819,18 @@
           {
             "type": "SYMBOL",
             "name": "inline_expression"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "normal_element"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "self_closing_element"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "control_structure"
           },
           {
             "type": "SEQ",
@@ -744,6 +856,14 @@
                 "value": "}"
               }
             ]
+          },
+          {
+            "type": "PATTERN",
+            "value": "[^{}@\"'<\\s]+"
+          },
+          {
+            "type": "STRING",
+            "value": "<"
           }
         ]
       }
@@ -2007,11 +2127,15 @@
               },
               {
                 "type": "PATTERN",
-                "value": "[^\\s{}@\"'<]+"
+                "value": "[^{}@\"'<\\s]+"
               },
               {
                 "type": "SYMBOL",
                 "name": "string_literal"
+              },
+              {
+                "type": "STRING",
+                "value": "<"
               }
             ]
           }

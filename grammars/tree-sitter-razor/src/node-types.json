@@ -64,9 +64,52 @@
     }
   },
   {
+    "type": "attribute_arguments",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "attribute_arguments",
+          "named": true
+        },
+        {
+          "type": "escape_sequence",
+          "named": true
+        },
+        {
+          "type": "string_literal",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "attribute_directive",
     "named": true,
     "fields": {
+      "arguments": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "attribute_arguments",
+            "named": true
+          }
+        ]
+      },
+      "target": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
       "type": {
         "multiple": false,
         "required": true,
@@ -204,6 +247,10 @@
       "required": false,
       "types": [
         {
+          "type": "control_structure",
+          "named": true
+        },
+        {
           "type": "csharp_block_content",
           "named": true
         },
@@ -216,7 +263,15 @@
           "named": true
         },
         {
+          "type": "normal_element",
+          "named": true
+        },
+        {
           "type": "razor_comment",
+          "named": true
+        },
+        {
+          "type": "self_closing_element",
           "named": true
         },
         {
