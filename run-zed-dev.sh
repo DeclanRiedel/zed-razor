@@ -7,11 +7,17 @@ RC_TOOLKIT_WIN='C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64'
 TARGET_DIR_WIN='D:\zed-target'
 TEMP_DIR_WIN='D:\zed-temp'
 
-MODE="${1:-run}"
+MODE="${1:-relaunch}"
 
 case "$MODE" in
   run)
     CARGO_COMMAND='cargo run -p zed --bin zed'
+    ;;
+  relaunch)
+    CARGO_COMMAND='cargo run -p zed --bin zed'
+    ;;
+  build)
+    CARGO_COMMAND='cargo build -p zed --bin zed'
     ;;
   check)
     CARGO_COMMAND='cargo check -p zed --bin zed'
@@ -20,7 +26,7 @@ case "$MODE" in
     CARGO_COMMAND='cargo check -p project --lib'
     ;;
   *)
-    echo "Usage: $0 [run|check|project-check]"
+    echo "Usage: $0 [relaunch|run|build|check|project-check]"
     exit 1
     ;;
 esac
@@ -30,6 +36,7 @@ trap 'rm -f "$tmp_cmd"' EXIT
 
 cat >"$tmp_cmd" <<EOF
 @echo off
+echo [zed-dev] mode: $MODE
 call "$VSDEVCMD_WIN" -arch=x64 -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
 set "ZED_RC_TOOLKIT_PATH=$RC_TOOLKIT_WIN"
