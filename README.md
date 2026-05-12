@@ -7,7 +7,8 @@ Current shape:
 - Registers `.razor` and `.cshtml` as `Razor`.
 - Starts a configured Roslyn server when `lsp.roslyn.binary.path` is set.
 - Falls back to `Microsoft.CodeAnalysis.LanguageServer` on `PATH`.
-- Falls back to `bin/mock-razor-lsp.js` so the Zed core bridge can be tested before the real Roslyn/Razor launch path exists.
+- Downloads Roslyn from NuGet when no local binary is configured.
+- Can run `bin/mock-razor-lsp.js` with `ZED_RAZOR_USE_MOCK_LSP=1` so the Zed core bridge can be tested before the real Roslyn/Razor launch path exists.
 - Sends Razor cohosting settings in initialization options and workspace configuration.
 
 Example local settings:

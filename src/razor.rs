@@ -1,14 +1,16 @@
-use zed::settings::LspSettings;
 use zed_extension_api::{self as zed, serde_json::json, Result};
 
-const ROSLYN_SERVER_ID: &str = "roslyn";
-const MOCK_SERVER: &str = "bin/mock-razor-lsp.js";
+mod language_servers;
 
-struct RazorExtension;
+use language_servers::Roslyn;
+
+struct RazorExtension {
+    roslyn: Option<Roslyn>,
+}
 
 impl zed::Extension for RazorExtension {
     fn new() -> Self {
-        Self
+        Self { roslyn: None }
     }
 
     fn language_server_command(
@@ -16,37 +18,13 @@ impl zed::Extension for RazorExtension {
         language_server_id: &zed::LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<zed::Command> {
-        if language_server_id.as_ref() != ROSLYN_SERVER_ID {
+        if language_server_id.as_ref() != Roslyn::LANGUAGE_SERVER_ID {
             return Err(format!("unknown language server: {language_server_id}"));
         }
 
-        let binary_settings = LspSettings::for_worktree(ROSLYN_SERVER_ID, worktree)
-            .ok()
-            .and_then(|settings| settings.binary);
-
-        if let Some(binary_settings) = binary_settings {
-            if let Some(path) = binary_settings.path {
-                return Ok(zed::Command {
-                    command: path,
-                    args: binary_settings.arguments.unwrap_or_default(),
-                    env: Default::default(),
-                });
-            }
-        }
-
-        if let Some(path) = worktree.which("Microsoft.CodeAnalysis.LanguageServer") {
-            return Ok(zed::Command {
-                command: path,
-                args: vec!["--stdio".to_string(), "--autoLoadProjects".to_string()],
-                env: Default::default(),
-            });
-        }
-
-        Ok(zed::Command {
-            command: zed::node_binary_path()?,
-            args: vec![MOCK_SERVER.to_string()],
-            env: Default::default(),
-        })
+        self.roslyn
+            .get_or_insert_with(Roslyn::new)
+            .language_server_command(language_server_id, worktree)
     }
 
     fn language_server_workspace_configuration(
@@ -54,13 +32,14 @@ impl zed::Extension for RazorExtension {
         language_server_id: &zed::LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<Option<zed::serde_json::Value>> {
-        if language_server_id.as_ref() != ROSLYN_SERVER_ID {
+        if language_server_id.as_ref() != Roslyn::LANGUAGE_SERVER_ID {
             return Ok(None);
         }
 
-        let user_settings = LspSettings::for_worktree(ROSLYN_SERVER_ID, worktree)
-            .ok()
-            .and_then(|settings| settings.settings);
+        let user_settings =
+            zed::settings::LspSettings::for_worktree(Roslyn::LANGUAGE_SERVER_ID, worktree)
+                .ok()
+                .and_then(|settings| settings.settings);
 
         let mut config = json!({
             "razor|razor.cohostingEnabled": true,
@@ -84,7 +63,7 @@ impl zed::Extension for RazorExtension {
         language_server_id: &zed::LanguageServerId,
         _worktree: &zed::Worktree,
     ) -> Result<Option<zed::serde_json::Value>> {
-        if language_server_id.as_ref() != ROSLYN_SERVER_ID {
+        if language_server_id.as_ref() != Roslyn::LANGUAGE_SERVER_ID {
             return Ok(None);
         }
 
