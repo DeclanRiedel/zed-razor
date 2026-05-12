@@ -341,6 +341,10 @@ fn platform_rid() -> &'static str {
 }
 
 fn use_mock_server(worktree: &zed::Worktree) -> bool {
+    if env::var("ZED_RAZOR_USE_MOCK_LSP").is_ok_and(|value| value == "1") {
+        return true;
+    }
+
     worktree
         .shell_env()
         .into_iter()
@@ -348,6 +352,10 @@ fn use_mock_server(worktree: &zed::Worktree) -> bool {
 }
 
 fn use_nuget_server(worktree: &zed::Worktree) -> bool {
+    if env::var("ZED_RAZOR_USE_NUGET_LSP").is_ok_and(|value| value == "1") {
+        return true;
+    }
+
     worktree
         .shell_env()
         .into_iter()
