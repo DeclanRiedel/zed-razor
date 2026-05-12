@@ -6,8 +6,8 @@ schema_version = 1
 authors = ["Declan"]
 repository = "https://github.com/declan/zed-razor-lsp"
 
-[language_servers.roslyn]
-name = "Roslyn"
+[language_servers.roslyn-razor]
+name = "Roslyn Razor"
 language = "Razor"
 
 [grammars.razor]

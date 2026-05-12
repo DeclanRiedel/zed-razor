@@ -14,7 +14,7 @@ pub struct Roslyn {
 }
 
 impl Roslyn {
-    pub const LANGUAGE_SERVER_ID: &'static str = "roslyn";
+    pub const LANGUAGE_SERVER_ID: &'static str = "roslyn-razor";
 
     pub fn new() -> Self {
         Self {
@@ -28,20 +28,20 @@ impl Roslyn {
         language_server_id: &LanguageServerId,
         worktree: &zed::Worktree,
     ) -> Result<zed::Command> {
-        if use_mock_server(worktree) {
-            return Ok(zed::Command {
-                command: zed::node_binary_path()?,
-                args: vec![MOCK_SERVER.to_string()],
-                env: Default::default(),
-            });
-        }
-
         let binary_settings = LspSettings::for_worktree(Self::LANGUAGE_SERVER_ID, worktree)
             .ok()
             .and_then(|settings| settings.binary);
         let binary_args = binary_settings
             .as_ref()
             .and_then(|settings| settings.arguments.clone());
+
+        if use_mock_server(worktree) || binary_settings.is_none() {
+            return Ok(zed::Command {
+                command: zed::node_binary_path()?,
+                args: vec![MOCK_SERVER.to_string()],
+                env: Default::default(),
+            });
+        }
 
         if let Some(path) = binary_settings.and_then(|settings| settings.path) {
             return Ok(zed::Command {
