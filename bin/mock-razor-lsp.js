@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 let buffer = Buffer.alloc(0);
+let nextRequestId = 1;
+const pendingRequests = new Map();
 
 process.stdin.on("data", chunk => {
   buffer = Buffer.concat([buffer, chunk]);
@@ -35,6 +37,20 @@ function send(message) {
 }
 
 function handle(message) {
+  if (message.id !== undefined && message.method === undefined) {
+    const method = pendingRequests.get(message.id) ?? "unknown";
+    pendingRequests.delete(message.id);
+    send({
+      jsonrpc: "2.0",
+      method: "razor/log",
+      params: {
+        message: `mock Razor LSP received ${method} response`,
+        response: message.result ?? null
+      }
+    });
+    return;
+  }
+
   if (message.method === "initialize") {
     send({
       jsonrpc: "2.0",
@@ -61,14 +77,23 @@ function handle(message) {
   }
 
   if (message.method === "textDocument/didOpen") {
+    const razorDocumentUri = message.params.textDocument.uri;
+    const hostDocumentVersion = message.params.textDocument.version;
     send({
       jsonrpc: "2.0",
       method: "razor/updateHtml",
       params: {
-        razorDocumentUri: message.params.textDocument.uri,
-        hostDocumentVersion: message.params.textDocument.version,
+        razorDocumentUri,
+        hostDocumentVersion,
+        checksum: `mock:${Buffer.byteLength(message.params.textDocument.text, "utf8")}`,
         html: message.params.textDocument.text
       }
+    });
+    sendRequest("razor/provideDynamicFileInfo", {
+      _zedMock: true,
+      razorDocumentUri,
+      hostDocumentVersion,
+      projectedDocumentKind: "html"
     });
   }
 
@@ -95,4 +120,15 @@ function handle(message) {
       }
     });
   }
+}
+
+function sendRequest(method, params) {
+  const id = nextRequestId++;
+  pendingRequests.set(id, method);
+  send({
+    jsonrpc: "2.0",
+    id,
+    method,
+    params
+  });
 }
