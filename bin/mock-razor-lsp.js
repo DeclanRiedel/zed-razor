@@ -95,6 +95,24 @@ function handle(message) {
       hostDocumentVersion,
       projectedDocumentKind: "html"
     });
+    sendRequest("razor/mapToDocumentRange", {
+      _zedMock: true,
+      razorDocumentUri,
+      kind: "html",
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 1 }
+      }
+    });
+    sendRequest("razor/mapToProjectedRange", {
+      _zedMock: true,
+      razorDocumentUri,
+      kind: "html",
+      range: {
+        start: { line: 0, character: 0 },
+        end: { line: 0, character: 1 }
+      }
+    });
   }
 
   if (message.method === "textDocument/hover") {
