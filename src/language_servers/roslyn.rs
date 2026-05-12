@@ -1,4 +1,7 @@
-use std::{env, fs};
+use std::{
+    env, fs,
+    path::{Path, PathBuf},
+};
 
 use zed_extension_api::{self as zed, settings::LspSettings, LanguageServerId, Result};
 
@@ -6,11 +9,15 @@ use crate::language_servers::{nuget::NuGetClient, util};
 
 const PACKAGE_PREFIX: &str = "roslyn-language-server";
 const SERVER_BINARY: &str = "Microsoft.CodeAnalysis.LanguageServer";
+const RAZOR_EXTENSION_PACKAGE: &str = "Microsoft.VisualStudioCode.RazorExtension";
+const RAZOR_EXTENSION_VERSION: &str = "10.0.0-preview.25277.114";
+const RAZOR_EXTENSION_DIR: &str = "razor-extension";
 const MOCK_SERVER: &str = "bin/mock-razor-lsp.js";
 const MOCK_SERVER_SOURCE: &str = include_str!("../../bin/mock-razor-lsp.js");
 
 pub struct Roslyn {
     cached_server_path: Option<ServerPath>,
+    cached_razor_extension: Option<RazorExtensionPaths>,
     nuget: NuGetClient,
 }
 
@@ -20,6 +27,7 @@ impl Roslyn {
     pub fn new() -> Self {
         Self {
             cached_server_path: None,
+            cached_razor_extension: None,
             nuget: NuGetClient::new(),
         }
     }
@@ -56,9 +64,11 @@ impl Roslyn {
             return Self::mock_server_command();
         }
 
-        if let Some(ref server_path) = self.cached_server_path {
+        if let Some(server_path) = self.cached_server_path.clone() {
             if fs::metadata(server_path.as_str()).is_ok_and(|stat| stat.is_file()) {
-                return Ok(Self::build_command(server_path, binary_args));
+                let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
+                let args = binary_args.unwrap_or_else(|| default_razor_args(&razor_extension));
+                return Ok(Self::build_command(&server_path, args));
             }
         }
 
@@ -90,14 +100,14 @@ impl Roslyn {
             zed::make_file_executable(path)?;
         }
 
-        let command = Self::build_command(&server_path, binary_args);
+        let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
+        let args = binary_args.unwrap_or_else(|| default_razor_args(&razor_extension));
+        let command = Self::build_command(&server_path, args);
         self.cached_server_path = Some(server_path);
         Ok(command)
     }
 
-    fn build_command(server_path: &ServerPath, user_args: Option<Vec<String>>) -> zed::Command {
-        let extra_args = user_args.unwrap_or_else(default_args);
-
+    fn build_command(server_path: &ServerPath, extra_args: Vec<String>) -> zed::Command {
         match server_path {
             ServerPath::Dll(path) => {
                 let mut args = vec!["exec".to_string(), path.clone()];
@@ -171,11 +181,100 @@ impl Roslyn {
             ServerPath::Exe(format!("{server_dir}/{SERVER_BINARY}"))
         }
     }
+
+    fn get_or_download_razor_extension(
+        &mut self,
+        language_server_id: &LanguageServerId,
+    ) -> Result<RazorExtensionPaths> {
+        if let Some(paths) = &self.cached_razor_extension {
+            if paths.exists() {
+                return Ok(paths.clone());
+            }
+        }
+
+        let version_dir = format!("{RAZOR_EXTENSION_DIR}/{RAZOR_EXTENSION_VERSION}");
+        let paths = RazorExtensionPaths::from_version_dir(&version_dir)?;
+        if !paths.exists() {
+            zed::set_language_server_installation_status(
+                language_server_id,
+                &zed::LanguageServerInstallationStatus::Downloading,
+            );
+            self.nuget.download_and_extract(
+                RAZOR_EXTENSION_PACKAGE,
+                RAZOR_EXTENSION_VERSION,
+                &version_dir,
+            )?;
+        }
+
+        let paths = RazorExtensionPaths::from_version_dir(&version_dir)?;
+        paths.validate()?;
+        self.cached_razor_extension = Some(paths.clone());
+        Ok(paths)
+    }
 }
 
+#[derive(Clone)]
 enum ServerPath {
     Exe(String),
     Dll(String),
+}
+
+#[derive(Clone)]
+struct RazorExtensionPaths {
+    compiler_dll: String,
+    extension_dll: String,
+    design_time_targets: Option<String>,
+    log_dir: String,
+}
+
+impl RazorExtensionPaths {
+    fn from_version_dir(version_dir: &str) -> Result<Self> {
+        let extension_root = env::current_dir()
+            .map_err(|e| format!("failed to resolve extension directory: {e}"))?;
+        let package_root = extension_root.join(version_dir);
+        let content_root = package_root.join("content");
+        let compiler_dll = content_root.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
+        let extension_dll = content_root.join("Microsoft.VisualStudioCode.RazorExtension.dll");
+        let design_time_targets =
+            find_design_time_targets(&content_root).map(|path| path_to_string(&path));
+        let log_dir = extension_root
+            .join("roslyn-razor")
+            .join("logs")
+            .to_string_lossy()
+            .to_string();
+
+        Ok(Self {
+            compiler_dll: path_to_string(&compiler_dll),
+            extension_dll: path_to_string(&extension_dll),
+            design_time_targets,
+            log_dir,
+        })
+    }
+
+    fn exists(&self) -> bool {
+        Path::new(&self.compiler_dll).is_file() && Path::new(&self.extension_dll).is_file()
+    }
+
+    fn validate(&self) -> Result<()> {
+        if !Path::new(&self.compiler_dll).is_file() {
+            return Err(format!(
+                "Razor source generator DLL not found at {}",
+                self.compiler_dll
+            ));
+        }
+
+        if !Path::new(&self.extension_dll).is_file() {
+            return Err(format!(
+                "Razor extension DLL not found at {}",
+                self.extension_dll
+            ));
+        }
+
+        fs::create_dir_all(&self.log_dir)
+            .map_err(|e| format!("failed to create Razor extension log directory: {e}"))?;
+
+        Ok(())
+    }
 }
 
 impl ServerPath {
@@ -187,7 +286,46 @@ impl ServerPath {
 }
 
 fn default_args() -> Vec<String> {
-    vec!["--stdio".to_string(), "--autoLoadProjects".to_string()]
+    vec![
+        "--stdio".to_string(),
+        "--logLevel=Information".to_string(),
+        "--autoLoadProjects".to_string(),
+    ]
+}
+
+fn default_razor_args(razor_extension: &RazorExtensionPaths) -> Vec<String> {
+    let mut args = default_args();
+    args.push(format!(
+        "--extensionLogDirectory={}",
+        razor_extension.log_dir
+    ));
+    args.push(format!(
+        "--razorSourceGenerator={}",
+        razor_extension.compiler_dll
+    ));
+
+    if let Some(design_time_targets) = &razor_extension.design_time_targets {
+        args.push(format!("--razorDesignTimePath={design_time_targets}"));
+    }
+
+    args.push(format!("--extension={}", razor_extension.extension_dll));
+    args
+}
+
+fn find_design_time_targets(content_root: &Path) -> Option<PathBuf> {
+    let candidate = content_root
+        .join("Targets")
+        .join("Microsoft.NET.Sdk.Razor.DesignTime.targets");
+    if candidate.is_file() {
+        return Some(candidate);
+    }
+
+    let candidate = content_root.join("Microsoft.NET.Sdk.Razor.DesignTime.targets");
+    candidate.is_file().then_some(candidate)
+}
+
+fn path_to_string(path: &Path) -> String {
+    path.to_string_lossy().to_string()
 }
 
 fn platform_rid() -> &'static str {
