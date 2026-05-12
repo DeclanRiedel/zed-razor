@@ -14,7 +14,7 @@ pub struct Roslyn {
 }
 
 impl Roslyn {
-    pub const LANGUAGE_SERVER_ID: &'static str = "roslyn-razor";
+    pub const LANGUAGE_SERVER_ID: &'static str = "razor-lsp-probe";
 
     pub fn new() -> Self {
         Self {
