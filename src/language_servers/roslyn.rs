@@ -66,10 +66,6 @@ impl Roslyn {
             });
         }
 
-        if !use_nuget_server(worktree, &binary_env) {
-            return Self::mock_server_command();
-        }
-
         if let Some(server_path) = self.cached_server_path.clone() {
             if fs::metadata(server_path.as_str()).is_ok_and(|stat| stat.is_file()) {
                 let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
@@ -367,19 +363,4 @@ fn use_mock_server(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> bool 
         .shell_env()
         .into_iter()
         .any(|(key, value)| key == "ZED_RAZOR_USE_MOCK_LSP" && value == "1")
-}
-
-fn use_nuget_server(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> bool {
-    if env::var("ZED_RAZOR_USE_NUGET_LSP").is_ok_and(|value| value == "1") {
-        return true;
-    }
-
-    if has_env_flag(binary_env, "ZED_RAZOR_USE_NUGET_LSP") {
-        return true;
-    }
-
-    worktree
-        .shell_env()
-        .into_iter()
-        .any(|(key, value)| key == "ZED_RAZOR_USE_NUGET_LSP" && value == "1")
 }
