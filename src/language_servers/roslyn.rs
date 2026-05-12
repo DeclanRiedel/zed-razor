@@ -7,6 +7,7 @@ use crate::language_servers::{nuget::NuGetClient, util};
 const PACKAGE_PREFIX: &str = "roslyn-language-server";
 const SERVER_BINARY: &str = "Microsoft.CodeAnalysis.LanguageServer";
 const MOCK_SERVER: &str = "bin/mock-razor-lsp.js";
+const MOCK_SERVER_SOURCE: &str = include_str!("../../bin/mock-razor-lsp.js");
 
 pub struct Roslyn {
     cached_server_path: Option<ServerPath>,
@@ -123,7 +124,15 @@ impl Roslyn {
             .to_string();
 
         if !fs::metadata(&script_path).is_ok_and(|stat| stat.is_file()) {
-            return Err(format!("mock Razor LSP script not found at {script_path}"));
+            let Some(parent) = std::path::Path::new(&script_path).parent() else {
+                return Err(format!(
+                    "mock Razor LSP script path has no parent: {script_path}"
+                ));
+            };
+            fs::create_dir_all(parent)
+                .map_err(|e| format!("failed to create mock Razor LSP directory: {e}"))?;
+            fs::write(&script_path, MOCK_SERVER_SOURCE)
+                .map_err(|e| format!("failed to write mock Razor LSP script: {e}"))?;
         }
 
         Ok(zed::Command {
