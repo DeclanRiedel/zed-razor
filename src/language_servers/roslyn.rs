@@ -1,4 +1,4 @@
-use std::fs;
+use std::{env, fs};
 
 use zed_extension_api::{self as zed, settings::LspSettings, LanguageServerId, Result};
 
@@ -40,11 +40,7 @@ impl Roslyn {
             .and_then(|settings| settings.path.clone());
 
         if use_mock_server(worktree) {
-            return Ok(zed::Command {
-                command: zed::node_binary_path()?,
-                args: vec![MOCK_SERVER.to_string()],
-                env: Default::default(),
-            });
+            return Self::mock_server_command();
         }
 
         if let Some(path) = configured_binary_path {
@@ -56,11 +52,7 @@ impl Roslyn {
         }
 
         if !use_nuget_server(worktree) {
-            return Ok(zed::Command {
-                command: zed::node_binary_path()?,
-                args: vec![MOCK_SERVER.to_string()],
-                env: Default::default(),
-            });
+            return Self::mock_server_command();
         }
 
         if let Some(ref server_path) = self.cached_server_path {
@@ -121,6 +113,24 @@ impl Roslyn {
                 env: Default::default(),
             },
         }
+    }
+
+    fn mock_server_command() -> Result<zed::Command> {
+        let script_path = env::current_dir()
+            .map_err(|e| format!("failed to resolve extension directory: {e}"))?
+            .join(MOCK_SERVER)
+            .to_string_lossy()
+            .to_string();
+
+        if !fs::metadata(&script_path).is_ok_and(|stat| stat.is_file()) {
+            return Err(format!("mock Razor LSP script not found at {script_path}"));
+        }
+
+        Ok(zed::Command {
+            command: zed::node_binary_path()?,
+            args: vec![script_path],
+            env: Default::default(),
+        })
     }
 
     fn find_server_path(rid: &str, version_dir: &str) -> Result<ServerPath> {
