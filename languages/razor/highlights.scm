@@ -1,0 +1,5 @@
+[
+  "@"
+] @punctuation.special
+
+(comment) @comment
