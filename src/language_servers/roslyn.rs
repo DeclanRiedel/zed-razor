@@ -43,12 +43,18 @@ impl Roslyn {
         let binary_args = binary_settings
             .as_ref()
             .and_then(|settings| settings.arguments.clone());
+        let binary_env = binary_settings
+            .as_ref()
+            .and_then(|settings| settings.env.clone())
+            .unwrap_or_default()
+            .into_iter()
+            .collect::<Vec<_>>();
 
         let configured_binary_path = binary_settings
             .as_ref()
             .and_then(|settings| settings.path.clone());
 
-        if use_mock_server(worktree) {
+        if use_mock_server(worktree, &binary_env) {
             return Self::mock_server_command();
         }
 
@@ -56,11 +62,11 @@ impl Roslyn {
             return Ok(zed::Command {
                 command: path,
                 args: binary_args.unwrap_or_else(default_args),
-                env: Default::default(),
+                env: binary_env,
             });
         }
 
-        if !use_nuget_server(worktree) {
+        if !use_nuget_server(worktree, &binary_env) {
             return Self::mock_server_command();
         }
 
@@ -68,7 +74,7 @@ impl Roslyn {
             if fs::metadata(server_path.as_str()).is_ok_and(|stat| stat.is_file()) {
                 let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
                 let args = binary_args.unwrap_or_else(|| default_razor_args(&razor_extension));
-                return Ok(Self::build_command(&server_path, args));
+                return Ok(Self::build_command(&server_path, args, binary_env));
             }
         }
 
@@ -102,12 +108,16 @@ impl Roslyn {
 
         let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
         let args = binary_args.unwrap_or_else(|| default_razor_args(&razor_extension));
-        let command = Self::build_command(&server_path, args);
+        let command = Self::build_command(&server_path, args, binary_env);
         self.cached_server_path = Some(server_path);
         Ok(command)
     }
 
-    fn build_command(server_path: &ServerPath, extra_args: Vec<String>) -> zed::Command {
+    fn build_command(
+        server_path: &ServerPath,
+        extra_args: Vec<String>,
+        env: zed::EnvVars,
+    ) -> zed::Command {
         match server_path {
             ServerPath::Dll(path) => {
                 let mut args = vec!["exec".to_string(), path.clone()];
@@ -115,13 +125,13 @@ impl Roslyn {
                 zed::Command {
                     command: "dotnet".to_string(),
                     args,
-                    env: Default::default(),
+                    env,
                 }
             }
             ServerPath::Exe(path) => zed::Command {
                 command: path.clone(),
                 args: extra_args,
-                env: Default::default(),
+                env,
             },
         }
     }
@@ -340,8 +350,16 @@ fn platform_rid() -> &'static str {
     }
 }
 
-fn use_mock_server(worktree: &zed::Worktree) -> bool {
+fn has_env_flag(env: &zed::EnvVars, name: &str) -> bool {
+    env.iter().any(|(key, value)| key == name && value == "1")
+}
+
+fn use_mock_server(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> bool {
     if env::var("ZED_RAZOR_USE_MOCK_LSP").is_ok_and(|value| value == "1") {
+        return true;
+    }
+
+    if has_env_flag(binary_env, "ZED_RAZOR_USE_MOCK_LSP") {
         return true;
     }
 
@@ -351,8 +369,12 @@ fn use_mock_server(worktree: &zed::Worktree) -> bool {
         .any(|(key, value)| key == "ZED_RAZOR_USE_MOCK_LSP" && value == "1")
 }
 
-fn use_nuget_server(worktree: &zed::Worktree) -> bool {
+fn use_nuget_server(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> bool {
     if env::var("ZED_RAZOR_USE_NUGET_LSP").is_ok_and(|value| value == "1") {
+        return true;
+    }
+
+    if has_env_flag(binary_env, "ZED_RAZOR_USE_NUGET_LSP") {
         return true;
     }
 
