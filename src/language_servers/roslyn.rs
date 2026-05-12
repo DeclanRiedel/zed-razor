@@ -35,7 +35,11 @@ impl Roslyn {
             .as_ref()
             .and_then(|settings| settings.arguments.clone());
 
-        if use_mock_server(worktree) || binary_settings.is_none() {
+        let configured_binary_path = binary_settings
+            .as_ref()
+            .and_then(|settings| settings.path.clone());
+
+        if use_mock_server(worktree) {
             return Ok(zed::Command {
                 command: zed::node_binary_path()?,
                 args: vec![MOCK_SERVER.to_string()],
@@ -43,7 +47,7 @@ impl Roslyn {
             });
         }
 
-        if let Some(path) = binary_settings.and_then(|settings| settings.path) {
+        if let Some(path) = configured_binary_path {
             return Ok(zed::Command {
                 command: path,
                 args: binary_args.unwrap_or_else(default_args),
@@ -51,10 +55,10 @@ impl Roslyn {
             });
         }
 
-        if let Some(path) = worktree.which(SERVER_BINARY) {
+        if !use_nuget_server(worktree) {
             return Ok(zed::Command {
-                command: path,
-                args: binary_args.unwrap_or_else(default_args),
+                command: zed::node_binary_path()?,
+                args: vec![MOCK_SERVER.to_string()],
                 env: Default::default(),
             });
         }
@@ -184,4 +188,11 @@ fn use_mock_server(worktree: &zed::Worktree) -> bool {
         .shell_env()
         .into_iter()
         .any(|(key, value)| key == "ZED_RAZOR_USE_MOCK_LSP" && value == "1")
+}
+
+fn use_nuget_server(worktree: &zed::Worktree) -> bool {
+    worktree
+        .shell_env()
+        .into_iter()
+        .any(|(key, value)| key == "ZED_RAZOR_USE_NUGET_LSP" && value == "1")
 }
