@@ -68,7 +68,11 @@ impl Roslyn {
 
         if let Some(server_path) = self.cached_server_path.clone() {
             if fs::metadata(server_path.as_str()).is_ok_and(|stat| stat.is_file()) {
-                let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
+                let razor_extension = self.get_or_download_razor_extension(
+                    language_server_id,
+                    worktree,
+                    &binary_env,
+                )?;
                 let args = binary_args.unwrap_or_else(|| default_razor_args(&razor_extension));
                 return Ok(Self::build_command(&server_path, args, binary_env));
             }
@@ -102,7 +106,8 @@ impl Roslyn {
             zed::make_file_executable(path)?;
         }
 
-        let razor_extension = self.get_or_download_razor_extension(language_server_id)?;
+        let razor_extension =
+            self.get_or_download_razor_extension(language_server_id, worktree, &binary_env)?;
         let args = binary_args.unwrap_or_else(|| default_razor_args(&razor_extension));
         let command = Self::build_command(&server_path, args, binary_env);
         self.cached_server_path = Some(server_path);
@@ -191,6 +196,8 @@ impl Roslyn {
     fn get_or_download_razor_extension(
         &mut self,
         language_server_id: &LanguageServerId,
+        worktree: &zed::Worktree,
+        binary_env: &zed::EnvVars,
     ) -> Result<RazorExtensionPaths> {
         if let Some(paths) = &self.cached_razor_extension {
             if paths.exists() {
@@ -199,7 +206,10 @@ impl Roslyn {
         }
 
         let version_dir = format!("{RAZOR_EXTENSION_DIR}/{RAZOR_EXTENSION_VERSION}");
-        let paths = RazorExtensionPaths::from_version_dir(&version_dir)?;
+        let env = sdk_discovery_env(worktree, binary_env);
+        let dotnet_path = worktree.which("dotnet");
+        let paths =
+            RazorExtensionPaths::from_version_dir(&version_dir, &env, dotnet_path.as_deref())?;
         if !paths.exists() {
             zed::set_language_server_installation_status(
                 language_server_id,
@@ -212,7 +222,8 @@ impl Roslyn {
             )?;
         }
 
-        let paths = RazorExtensionPaths::from_version_dir(&version_dir)?;
+        let paths =
+            RazorExtensionPaths::from_version_dir(&version_dir, &env, dotnet_path.as_deref())?;
         paths.validate()?;
         self.cached_razor_extension = Some(paths.clone());
         Ok(paths)
@@ -234,14 +245,18 @@ struct RazorExtensionPaths {
 }
 
 impl RazorExtensionPaths {
-    fn from_version_dir(version_dir: &str) -> Result<Self> {
+    fn from_version_dir(
+        version_dir: &str,
+        discovery_env: &zed::EnvVars,
+        dotnet_path: Option<&str>,
+    ) -> Result<Self> {
         let extension_root = env::current_dir()
             .map_err(|e| format!("failed to resolve extension directory: {e}"))?;
         let package_root = extension_root.join(version_dir);
         let content_root = package_root.join("content");
         let extension_dll = content_root.join("Microsoft.VisualStudioCode.RazorExtension.dll");
         let package_compiler_dll = content_root.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
-        let sdk_paths = find_razor_sdk_paths();
+        let sdk_paths = find_razor_sdk_paths(discovery_env, dotnet_path);
         let compiler_dll = sdk_paths
             .as_ref()
             .map(|paths| paths.compiler_dll.clone())
@@ -342,15 +357,18 @@ struct RazorSdkPaths {
     design_time_targets: PathBuf,
 }
 
-fn find_razor_sdk_paths() -> Option<RazorSdkPaths> {
-    sdk_roots()
+fn find_razor_sdk_paths(
+    discovery_env: &zed::EnvVars,
+    dotnet_path: Option<&str>,
+) -> Option<RazorSdkPaths> {
+    sdk_roots(discovery_env, dotnet_path)
         .into_iter()
         .filter_map(|sdk_root| latest_razor_sdk_paths(&sdk_root))
         .max_by(|left, right| left.0.cmp(&right.0))
         .map(|(_, paths)| paths)
 }
 
-fn sdk_roots() -> Vec<PathBuf> {
+fn sdk_roots(discovery_env: &zed::EnvVars, dotnet_path: Option<&str>) -> Vec<PathBuf> {
     let mut roots = Vec::new();
 
     if let Ok(dotnet_root) = env::var("DOTNET_ROOT") {
@@ -361,9 +379,44 @@ fn sdk_roots() -> Vec<PathBuf> {
         roots.push(PathBuf::from(home).join(".dotnet").join("sdk"));
     }
 
+    if let Some(dotnet_root) = env_value(discovery_env, "DOTNET_ROOT") {
+        roots.push(PathBuf::from(dotnet_root).join("sdk"));
+    }
+
+    if let Some(home) = env_value(discovery_env, "HOME") {
+        roots.push(PathBuf::from(home).join(".dotnet").join("sdk"));
+    }
+
+    if let Some(dotnet_path) = dotnet_path {
+        if let Some(dotnet_root) = Path::new(dotnet_path).parent() {
+            roots.push(dotnet_root.join("sdk"));
+        }
+    }
+
     roots.push(PathBuf::from("/usr/lib/dotnet/sdk"));
     roots.push(PathBuf::from("/usr/share/dotnet/sdk"));
+    roots.sort();
+    roots.dedup();
     roots
+}
+
+fn sdk_discovery_env(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> zed::EnvVars {
+    let mut env = worktree.shell_env();
+
+    for (key, value) in binary_env {
+        if let Some((_, existing)) = env.iter_mut().find(|(existing_key, _)| existing_key == key) {
+            *existing = value.clone();
+        } else {
+            env.push((key.clone(), value.clone()));
+        }
+    }
+
+    env
+}
+
+fn env_value<'a>(env: &'a zed::EnvVars, name: &str) -> Option<&'a str> {
+    env.iter()
+        .find_map(|(key, value)| (key == name && !value.is_empty()).then_some(value.as_str()))
 }
 
 fn latest_razor_sdk_paths(sdk_root: &Path) -> Option<(VersionKey, RazorSdkPaths)> {
