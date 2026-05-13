@@ -386,6 +386,7 @@ fn dotnet_sdk_paths(
         .filter_map(|dotnet| {
             let output = ProcessCommand::new(dotnet)
                 .arg("--list-sdks")
+                .envs(discovery_env.clone())
                 .output()
                 .ok()?;
             let stdout = String::from_utf8(output.stdout).ok()?;
