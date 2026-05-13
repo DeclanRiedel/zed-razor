@@ -239,10 +239,17 @@ impl RazorExtensionPaths {
             .map_err(|e| format!("failed to resolve extension directory: {e}"))?;
         let package_root = extension_root.join(version_dir);
         let content_root = package_root.join("content");
-        let compiler_dll = content_root.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
         let extension_dll = content_root.join("Microsoft.VisualStudioCode.RazorExtension.dll");
-        let design_time_targets =
-            find_design_time_targets(&content_root).map(|path| path_to_string(&path));
+        let package_compiler_dll = content_root.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
+        let sdk_paths = find_razor_sdk_paths();
+        let compiler_dll = sdk_paths
+            .as_ref()
+            .map(|paths| paths.compiler_dll.clone())
+            .unwrap_or_else(|| package_compiler_dll.clone());
+        let design_time_targets = sdk_paths
+            .as_ref()
+            .map(|paths| paths.design_time_targets.clone())
+            .or_else(|| find_design_time_targets(&content_root));
         let log_dir = extension_root
             .join("roslyn-razor")
             .join("logs")
@@ -252,7 +259,7 @@ impl RazorExtensionPaths {
         Ok(Self {
             compiler_dll: path_to_string(&compiler_dll),
             extension_dll: path_to_string(&extension_dll),
-            design_time_targets,
+            design_time_targets: design_time_targets.map(|path| path_to_string(&path)),
             log_dir,
         })
     }
@@ -328,6 +335,85 @@ fn find_design_time_targets(content_root: &Path) -> Option<PathBuf> {
 
     let candidate = content_root.join("Microsoft.NET.Sdk.Razor.DesignTime.targets");
     candidate.is_file().then_some(candidate)
+}
+
+struct RazorSdkPaths {
+    compiler_dll: PathBuf,
+    design_time_targets: PathBuf,
+}
+
+fn find_razor_sdk_paths() -> Option<RazorSdkPaths> {
+    sdk_roots()
+        .into_iter()
+        .filter_map(|sdk_root| latest_razor_sdk_paths(&sdk_root))
+        .max_by(|left, right| left.0.cmp(&right.0))
+        .map(|(_, paths)| paths)
+}
+
+fn sdk_roots() -> Vec<PathBuf> {
+    let mut roots = Vec::new();
+
+    if let Ok(dotnet_root) = env::var("DOTNET_ROOT") {
+        roots.push(PathBuf::from(dotnet_root).join("sdk"));
+    }
+
+    if let Ok(home) = env::var("HOME") {
+        roots.push(PathBuf::from(home).join(".dotnet").join("sdk"));
+    }
+
+    roots.push(PathBuf::from("/usr/lib/dotnet/sdk"));
+    roots.push(PathBuf::from("/usr/share/dotnet/sdk"));
+    roots
+}
+
+fn latest_razor_sdk_paths(sdk_root: &Path) -> Option<(VersionKey, RazorSdkPaths)> {
+    fs::read_dir(sdk_root)
+        .ok()?
+        .filter_map(|entry| {
+            let entry = entry.ok()?;
+            if !entry.file_type().ok()?.is_dir() {
+                return None;
+            }
+
+            let version = entry.file_name().into_string().ok()?;
+            let version_key = VersionKey::parse(&version)?;
+            let sdk_dir = entry.path();
+            let razor_sdk = sdk_dir.join("Sdks").join("Microsoft.NET.Sdk.Razor");
+            let compiler_dll = razor_sdk
+                .join("source-generators")
+                .join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
+            let design_time_targets = razor_sdk
+                .join("targets")
+                .join("Microsoft.NET.Sdk.Razor.DesignTime.targets");
+
+            if compiler_dll.is_file() && design_time_targets.is_file() {
+                Some((
+                    version_key,
+                    RazorSdkPaths {
+                        compiler_dll,
+                        design_time_targets,
+                    },
+                ))
+            } else {
+                None
+            }
+        })
+        .max_by(|left, right| left.0.cmp(&right.0))
+}
+
+#[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
+struct VersionKey(Vec<u32>);
+
+impl VersionKey {
+    fn parse(version: &str) -> Option<Self> {
+        let parts = version
+            .split(['.', '-'])
+            .take(4)
+            .map(|part| part.parse::<u32>().ok())
+            .collect::<Option<Vec<_>>>()?;
+
+        Some(Self(parts))
+    }
 }
 
 fn path_to_string(path: &Path) -> String {
