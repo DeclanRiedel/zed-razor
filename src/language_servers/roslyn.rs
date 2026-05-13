@@ -366,6 +366,10 @@ fn find_razor_sdk_paths(
     discovery_env: &zed::EnvVars,
     dotnet_path: Option<&str>,
 ) -> Option<RazorSdkPaths> {
+    if let Some(paths) = explicit_razor_sdk_paths(discovery_env) {
+        return Some(paths);
+    }
+
     dotnet_sdk_paths(discovery_env, dotnet_path)
         .into_iter()
         .chain(
@@ -375,6 +379,23 @@ fn find_razor_sdk_paths(
         )
         .max_by(|left, right| left.0.cmp(&right.0))
         .map(|(_, paths)| paths)
+}
+
+fn explicit_razor_sdk_paths(discovery_env: &zed::EnvVars) -> Option<RazorSdkPaths> {
+    let sdk_dir = env_value(discovery_env, "ZED_RAZOR_SDK_DIR")?;
+    Some(razor_sdk_paths_from_sdk_dir(Path::new(sdk_dir)))
+}
+
+fn razor_sdk_paths_from_sdk_dir(sdk_dir: &Path) -> RazorSdkPaths {
+    let razor_sdk = sdk_dir.join("Sdks").join("Microsoft.NET.Sdk.Razor");
+    RazorSdkPaths {
+        compiler_dll: razor_sdk
+            .join("source-generators")
+            .join("Microsoft.CodeAnalysis.Razor.Compiler.dll"),
+        design_time_targets: razor_sdk
+            .join("targets")
+            .join("Microsoft.NET.Sdk.Razor.DesignTime.targets"),
+    }
 }
 
 fn dotnet_sdk_paths(
