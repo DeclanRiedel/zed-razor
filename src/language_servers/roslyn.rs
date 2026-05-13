@@ -3,6 +3,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use zed_extension_api::process::Command as ProcessCommand;
 use zed_extension_api::{self as zed, settings::LspSettings, LanguageServerId, Result};
 
 use crate::language_servers::{nuget::NuGetClient, util};
@@ -242,6 +243,7 @@ struct RazorExtensionPaths {
     extension_dll: String,
     design_time_targets: Option<String>,
     log_dir: String,
+    uses_sdk_paths: bool,
 }
 
 impl RazorExtensionPaths {
@@ -257,6 +259,7 @@ impl RazorExtensionPaths {
         let extension_dll = content_root.join("Microsoft.VisualStudioCode.RazorExtension.dll");
         let package_compiler_dll = content_root.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
         let sdk_paths = find_razor_sdk_paths(discovery_env, dotnet_path);
+        let uses_sdk_paths = sdk_paths.is_some();
         let compiler_dll = sdk_paths
             .as_ref()
             .map(|paths| paths.compiler_dll.clone())
@@ -276,15 +279,17 @@ impl RazorExtensionPaths {
             extension_dll: path_to_string(&extension_dll),
             design_time_targets: design_time_targets.map(|path| path_to_string(&path)),
             log_dir,
+            uses_sdk_paths,
         })
     }
 
     fn exists(&self) -> bool {
-        Path::new(&self.compiler_dll).is_file() && Path::new(&self.extension_dll).is_file()
+        let compiler_exists = self.uses_sdk_paths || Path::new(&self.compiler_dll).is_file();
+        compiler_exists && Path::new(&self.extension_dll).is_file()
     }
 
     fn validate(&self) -> Result<()> {
-        if !Path::new(&self.compiler_dll).is_file() {
+        if !self.uses_sdk_paths && !Path::new(&self.compiler_dll).is_file() {
             return Err(format!(
                 "Razor source generator DLL not found at {}",
                 self.compiler_dll
@@ -361,11 +366,85 @@ fn find_razor_sdk_paths(
     discovery_env: &zed::EnvVars,
     dotnet_path: Option<&str>,
 ) -> Option<RazorSdkPaths> {
-    sdk_roots(discovery_env, dotnet_path)
+    dotnet_sdk_paths(discovery_env, dotnet_path)
         .into_iter()
-        .filter_map(|sdk_root| latest_razor_sdk_paths(&sdk_root))
+        .chain(
+            sdk_roots(discovery_env, dotnet_path)
+                .into_iter()
+                .filter_map(|sdk_root| latest_razor_sdk_paths(&sdk_root)),
+        )
         .max_by(|left, right| left.0.cmp(&right.0))
         .map(|(_, paths)| paths)
+}
+
+fn dotnet_sdk_paths(
+    discovery_env: &zed::EnvVars,
+    dotnet_path: Option<&str>,
+) -> Vec<(VersionKey, RazorSdkPaths)> {
+    dotnet_candidates(discovery_env, dotnet_path)
+        .into_iter()
+        .filter_map(|dotnet| {
+            let output = ProcessCommand::new(dotnet)
+                .arg("--list-sdks")
+                .output()
+                .ok()?;
+            let stdout = String::from_utf8(output.stdout).ok()?;
+            latest_razor_sdk_path_from_list_sdks(&stdout)
+        })
+        .collect()
+}
+
+fn dotnet_candidates(discovery_env: &zed::EnvVars, dotnet_path: Option<&str>) -> Vec<String> {
+    let mut candidates = Vec::new();
+
+    if let Some(dotnet_path) = dotnet_path {
+        candidates.push(dotnet_path.to_string());
+    }
+
+    if let Some(dotnet_root) = env_value(discovery_env, "DOTNET_ROOT") {
+        candidates.push(path_to_string(&Path::new(dotnet_root).join("dotnet")));
+    }
+
+    if let Some(home) = env_value(discovery_env, "HOME") {
+        candidates.push(path_to_string(
+            &Path::new(home).join(".dotnet").join("dotnet"),
+        ));
+    }
+
+    candidates.push("dotnet".to_string());
+    candidates.sort();
+    candidates.dedup();
+    candidates
+}
+
+fn latest_razor_sdk_path_from_list_sdks(output: &str) -> Option<(VersionKey, RazorSdkPaths)> {
+    output
+        .lines()
+        .filter_map(|line| {
+            let (version, rest) = line.split_once(' ')?;
+            let version_key = VersionKey::parse(version)?;
+            let sdk_root = rest
+                .trim()
+                .strip_prefix('[')?
+                .strip_suffix(']')
+                .map(PathBuf::from)?;
+            let razor_sdk = sdk_root
+                .join(version)
+                .join("Sdks")
+                .join("Microsoft.NET.Sdk.Razor");
+            Some((
+                version_key,
+                RazorSdkPaths {
+                    compiler_dll: razor_sdk
+                        .join("source-generators")
+                        .join("Microsoft.CodeAnalysis.Razor.Compiler.dll"),
+                    design_time_targets: razor_sdk
+                        .join("targets")
+                        .join("Microsoft.NET.Sdk.Razor.DesignTime.targets"),
+                },
+            ))
+        })
+        .max_by(|left, right| left.0.cmp(&right.0))
 }
 
 fn sdk_roots(discovery_env: &zed::EnvVars, dotnet_path: Option<&str>) -> Vec<PathBuf> {
