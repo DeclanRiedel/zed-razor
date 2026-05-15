@@ -11,6 +11,28 @@ Current shape:
 - Downloads Roslyn from NuGet after real Roslyn mode is explicitly configured.
 - Sends Razor cohosting settings in initialization options and workspace configuration.
 
+Useful local commands:
+
+```sh
+nix run .#zed-razor-check
+nix run .#zed-razor-build-extension
+nix run .#zed-razor-close-dev
+nix run .#zed-razor-run-real-lsp-dev -- /path/to/blazor/project
+nix run .#zed-razor-run-mock-lsp-dev -- /path/to/blazor/project
+nix run .#zed-razor-logs
+```
+
+The launch commands use `/home/declan/Work/zed-fork` by default. Set `ZED_FORK_PATH`
+to use another Zed checkout. They rebuild `extension.wasm`, close the previous debug
+Zed/Roslyn process, then launch a new one so logs are easier to attribute.
+
+Expected log markers:
+
+- `RazorCohostDynamicRegistrationService] Requesting 18 Razor cohost registrations`
+- `Stored razor/updateHtml ...`
+- `Resolved razor/provideDynamicFileInfo ...`
+- `Resolved Razor mapping request ...`
+
 Example local settings:
 
 ```json

@@ -90,13 +90,11 @@ function handle(message) {
       }
     });
     sendRequest("razor/provideDynamicFileInfo", {
-      _zedMock: true,
       razorDocumentUri,
       hostDocumentVersion,
       projectedDocumentKind: "html"
     });
     sendRequest("razor/mapToDocumentRange", {
-      _zedMock: true,
       razorDocumentUri,
       kind: "html",
       range: {
@@ -104,14 +102,33 @@ function handle(message) {
         end: { line: 0, character: 1 }
       }
     });
+    sendRequest("razor/mapToDocumentRanges", {
+      razorDocumentUri,
+      kind: "html",
+      ranges: [
+        {
+          start: { line: 0, character: 0 },
+          end: { line: 0, character: 1 }
+        }
+      ]
+    });
     sendRequest("razor/mapToProjectedRange", {
-      _zedMock: true,
       razorDocumentUri,
       kind: "html",
       range: {
         start: { line: 0, character: 0 },
         end: { line: 0, character: 1 }
       }
+    });
+    sendRequest("razor/mapToProjectedRanges", {
+      razorDocumentUri,
+      kind: "html",
+      ranges: [
+        {
+          start: { line: 0, character: 0 },
+          end: { line: 0, character: 1 }
+        }
+      ]
     });
   }
 

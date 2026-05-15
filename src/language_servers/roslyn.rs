@@ -145,14 +145,15 @@ impl Roslyn {
             .to_string_lossy()
             .to_string();
 
-        if !fs::metadata(&script_path).is_ok_and(|stat| stat.is_file()) {
-            let Some(parent) = std::path::Path::new(&script_path).parent() else {
-                return Err(format!(
-                    "mock Razor LSP script path has no parent: {script_path}"
-                ));
-            };
-            fs::create_dir_all(parent)
-                .map_err(|e| format!("failed to create mock Razor LSP directory: {e}"))?;
+        let Some(parent) = std::path::Path::new(&script_path).parent() else {
+            return Err(format!(
+                "mock Razor LSP script path has no parent: {script_path}"
+            ));
+        };
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("failed to create mock Razor LSP directory: {e}"))?;
+
+        if should_update_mock_server_source(fs::read_to_string(&script_path).ok().as_deref()) {
             fs::write(&script_path, MOCK_SERVER_SOURCE)
                 .map_err(|e| format!("failed to write mock Razor LSP script: {e}"))?;
         }
@@ -634,6 +635,10 @@ fn use_mock_server(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> bool 
         .any(|(key, value)| key == "ZED_RAZOR_USE_MOCK_LSP" && value == "1")
 }
 
+fn should_update_mock_server_source(existing: Option<&str>) -> bool {
+    existing != Some(MOCK_SERVER_SOURCE)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -710,5 +715,12 @@ mod tests {
         assert!(!args
             .iter()
             .any(|arg| arg.starts_with("--razorDesignTimePath=")));
+    }
+
+    #[test]
+    fn mock_server_source_is_rewritten_when_stale() {
+        assert!(should_update_mock_server_source(None));
+        assert!(should_update_mock_server_source(Some("old mock")));
+        assert!(!should_update_mock_server_source(Some(MOCK_SERVER_SOURCE)));
     }
 }
