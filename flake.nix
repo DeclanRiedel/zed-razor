@@ -73,6 +73,15 @@
                 nix develop . --command cargo build --bin zed-extension
               fi
 
+              if [ -d "$HOME/.cargo/bin" ]; then
+                export PATH="$HOME/.cargo/bin:$PATH"
+              fi
+              if ! command -v rustup >/dev/null 2>&1; then
+                echo "rustup is required to install the wasm32-wasip2 target for Zed Rust extensions" >&2
+                exit 1
+              fi
+              rustup target add wasm32-wasip2
+
               mkdir -p "$scratch_dir" "$output_dir"
               exec "$zed_fork/target/debug/zed-extension" \
                 --source-dir "$extension_dir" \
@@ -119,6 +128,14 @@
                     cd "$zed_fork"
                     nix develop . --command cargo build --bin zed-extension
                   fi
+                  if [ -d "$HOME/.cargo/bin" ]; then
+                    export PATH="$HOME/.cargo/bin:$PATH"
+                  fi
+                  if ! command -v rustup >/dev/null 2>&1; then
+                    echo "rustup is required to install the wasm32-wasip2 target for Zed Rust extensions" >&2
+                    exit 1
+                  fi
+                  rustup target add wasm32-wasip2
                   mkdir -p "''${ZED_RAZOR_SCRATCH_DIR:-/tmp/zed-razor-extension-scratch}" "''${ZED_RAZOR_PACKAGE_DIR:-/tmp/zed-razor-extension-package}"
                   "$zed_fork/target/debug/zed-extension" \
                     --source-dir "$extension_dir" \
