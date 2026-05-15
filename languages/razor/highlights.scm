@@ -1,5 +1,3 @@
-; First-pass highlighting for the bundled tree-sitter-razor grammar.
-
 [
   (razor_page_directive)
   (razor_using_directive)
@@ -21,6 +19,24 @@
 ] @keyword
 
 [
+  "at_page"
+  "at_using"
+  "at_model"
+  "at_rendermode"
+  "at_inject"
+  "at_implements"
+  "at_layout"
+  "at_inherits"
+  "at_attribute"
+  "at_typeparam"
+  "at_namespace"
+  "at_preservewhitespace"
+  "at_block"
+  "at_at_escape"
+  "at_colon_transition"
+] @keyword
+
+[
   (razor_if)
   (razor_else)
   (razor_else_if)
@@ -38,16 +54,28 @@
   (razor_compound_using)
 ] @keyword.control
 
+[
+  "at_if"
+  "at_switch"
+] @keyword.control.conditional
+
+[
+  "at_for"
+  "at_foreach"
+  "at_while"
+  "at_do"
+] @keyword.control.repeat
+
+[
+  "at_try"
+  "catch"
+  "finally"
+] @keyword.control.exception
+
 (razor_comment) @comment
 (html_comment) @comment
 
-(razor_rendermode) @tag
-
-((element) @type
-  (#match? @type "^<[A-Z]"))
-
-((element) @tag
-  (#match? @tag "^</?[a-z]"))
+(razor_rendermode) @constant
 
 [
   (razor_html_attribute)
@@ -70,6 +98,9 @@
   (element_access_expression)
   (element_binding_expression)
 ] @embedded
+
+(await_expression
+  "await" @keyword.control)
 
 (identifier) @variable
 
