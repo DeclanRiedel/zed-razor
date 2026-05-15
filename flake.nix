@@ -124,6 +124,7 @@
                 fi
                 export JAVA_HOME="${pkgs.jdk17_headless.home}"
                 export JavaSdkDirectory="${pkgs.jdk17_headless.home}"
+                export ZED_STATELESS="''${ZED_STATELESS:-1}"
                 ${extraEnv}
 
                 extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-$PWD}"
@@ -181,7 +182,11 @@
                 exit 1
               fi
 
-              exec "${runReal}/bin/zed-razor-run-real-lsp-dev" "$sample_dir"
+              exec "${runReal}/bin/zed-razor-run-real-lsp-dev" \
+                "$sample_dir" \
+                "$sample_dir/Components/Pages/Counter.razor" \
+                "$sample_dir/Components/App.razor" \
+                "$sample_dir/Components/ProbeCard.razor"
             '';
           };
 
