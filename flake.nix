@@ -81,6 +81,10 @@
                 exit 1
               fi
               rustup target add wasm32-wasip2
+              CARGO="$(rustup which cargo)"
+              RUSTC="$(rustup which rustc)"
+              export CARGO
+              export RUSTC
 
               mkdir -p "$scratch_dir" "$output_dir"
               exec "$zed_fork/target/debug/zed-extension" \
@@ -136,13 +140,17 @@
                     exit 1
                   fi
                   rustup target add wasm32-wasip2
+                  CARGO="$(rustup which cargo)"
+                  RUSTC="$(rustup which rustc)"
                   mkdir -p "''${ZED_RAZOR_SCRATCH_DIR:-/tmp/zed-razor-extension-scratch}" "''${ZED_RAZOR_PACKAGE_DIR:-/tmp/zed-razor-extension-package}"
-                  "$zed_fork/target/debug/zed-extension" \
+                  env CARGO="$CARGO" RUSTC="$RUSTC" "$zed_fork/target/debug/zed-extension" \
                     --source-dir "$extension_dir" \
                     --output-dir "''${ZED_RAZOR_PACKAGE_DIR:-/tmp/zed-razor-extension-package}" \
                     --scratch-dir "''${ZED_RAZOR_SCRATCH_DIR:-/tmp/zed-razor-extension-scratch}"
                 fi
 
+                unset CARGO
+                unset RUSTC
                 cd "$zed_fork"
                 exec nix run ".#${zedApp}" -- "$@"
               '';
@@ -151,6 +159,30 @@
           runReal = runWithZedFork {
             name = "zed-razor-run-real-lsp-dev";
             zedApp = "zed-razor-run-real-lsp-dev";
+          };
+
+          runSampleReal = pkgs.writeShellApplication {
+            name = "zed-razor-run-sample-real-lsp-dev";
+            runtimeInputs = with pkgs; [
+              coreutils
+              nix
+            ];
+            text = ''
+              extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-$PWD}"
+              sample_dir="$extension_dir/samples/RazorLspProbe"
+
+              if [ ! -f "$extension_dir/extension.toml" ]; then
+                echo "Run this from the zed-razor-lsp checkout, or set ZED_RAZOR_EXTENSION_PATH." >&2
+                exit 1
+              fi
+
+              if [ ! -d "$sample_dir" ]; then
+                echo "Sample project not found: $sample_dir" >&2
+                exit 1
+              fi
+
+              exec "${runReal}/bin/zed-razor-run-real-lsp-dev" "$sample_dir"
+            '';
           };
 
           runMock = runWithZedFork {
@@ -204,6 +236,11 @@
           zed-razor-run-real-lsp-dev = {
             type = "app";
             program = "${runReal}/bin/zed-razor-run-real-lsp-dev";
+          };
+
+          zed-razor-run-sample-real-lsp-dev = {
+            type = "app";
+            program = "${runSampleReal}/bin/zed-razor-run-sample-real-lsp-dev";
           };
 
           zed-razor-run-mock-lsp-dev = {
