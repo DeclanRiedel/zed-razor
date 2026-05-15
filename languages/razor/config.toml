@@ -1,7 +1,7 @@
 name = "Razor"
 grammar = "razor"
 path_suffixes = ["razor", "cshtml"]
-line_comments = ["@* ", "/// "]
+block_comment = { start = "@* ", prefix = "", end = "*@", tab_size = 0 }
 autoclose_before = ";:.,=}])>"
 brackets = [
     { start = "{", end = "}", close = true, newline = true },
