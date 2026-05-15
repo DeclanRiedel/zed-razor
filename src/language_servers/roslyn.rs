@@ -258,6 +258,8 @@ impl RazorExtensionPaths {
         let content_root = package_root.join("content");
         let extension_dll = content_root.join("Microsoft.VisualStudioCode.RazorExtension.dll");
         let package_compiler_dll = content_root.join("Microsoft.CodeAnalysis.Razor.Compiler.dll");
+        let log_dir_path = extension_root.join("roslyn-razor").join("logs");
+        let log_dir = path_to_string(&log_dir_path);
         let sdk_paths = find_razor_sdk_paths(discovery_env, dotnet_path);
         let uses_sdk_paths = sdk_paths.is_some();
         let compiler_dll = sdk_paths
@@ -268,11 +270,16 @@ impl RazorExtensionPaths {
             .as_ref()
             .map(|paths| paths.design_time_targets.clone())
             .or_else(|| find_design_time_targets(&content_root));
-        let log_dir = extension_root
-            .join("roslyn-razor")
-            .join("logs")
-            .to_string_lossy()
-            .to_string();
+
+        write_discovery_trace(
+            &log_dir_path,
+            discovery_env,
+            dotnet_path,
+            uses_sdk_paths,
+            &compiler_dll,
+            design_time_targets.as_deref(),
+            &extension_dll,
+        );
 
         Ok(Self {
             compiler_dll: path_to_string(&compiler_dll),
@@ -343,6 +350,39 @@ fn default_razor_args(razor_extension: &RazorExtensionPaths) -> Vec<String> {
 
     args.push(format!("--extension={}", razor_extension.extension_dll));
     args
+}
+
+fn write_discovery_trace(
+    log_dir: &Path,
+    discovery_env: &zed::EnvVars,
+    dotnet_path: Option<&str>,
+    uses_sdk_paths: bool,
+    compiler_dll: &Path,
+    design_time_targets: Option<&Path>,
+    extension_dll: &Path,
+) {
+    let _ = fs::create_dir_all(log_dir);
+    let trace_path = log_dir.join("zed-razor-discovery.txt");
+    let trace = format!(
+        "uses_sdk_paths={uses_sdk_paths}\n\
+         dotnet_path={}\n\
+         ZED_RAZOR_SDK_DIR={}\n\
+         DOTNET_ROOT={}\n\
+         HOME={}\n\
+         compiler_dll={}\n\
+         design_time_targets={}\n\
+         extension_dll={}\n",
+        dotnet_path.unwrap_or("<none>"),
+        env_value(discovery_env, "ZED_RAZOR_SDK_DIR").unwrap_or("<unset>"),
+        env_value(discovery_env, "DOTNET_ROOT").unwrap_or("<unset>"),
+        env_value(discovery_env, "HOME").unwrap_or("<unset>"),
+        path_to_string(compiler_dll),
+        design_time_targets
+            .map(path_to_string)
+            .unwrap_or_else(|| "<none>".to_string()),
+        path_to_string(extension_dll),
+    );
+    let _ = fs::write(trace_path, trace);
 }
 
 fn find_design_time_targets(content_root: &Path) -> Option<PathBuf> {
@@ -603,4 +643,60 @@ fn use_mock_server(worktree: &zed::Worktree, binary_env: &zed::EnvVars) -> bool 
         .shell_env()
         .into_iter()
         .any(|(key, value)| key == "ZED_RAZOR_USE_MOCK_LSP" && value == "1")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn explicit_sdk_dir_wins() {
+        let env = vec![(
+            "ZED_RAZOR_SDK_DIR".to_string(),
+            "/home/test/.dotnet/sdk/10.0.201".to_string(),
+        )];
+
+        let paths = find_razor_sdk_paths(&env, Some("/usr/bin/dotnet")).unwrap();
+
+        assert_eq!(
+            paths.compiler_dll,
+            PathBuf::from(
+                "/home/test/.dotnet/sdk/10.0.201/Sdks/Microsoft.NET.Sdk.Razor/source-generators/Microsoft.CodeAnalysis.Razor.Compiler.dll"
+            )
+        );
+        assert_eq!(
+            paths.design_time_targets,
+            PathBuf::from(
+                "/home/test/.dotnet/sdk/10.0.201/Sdks/Microsoft.NET.Sdk.Razor/targets/Microsoft.NET.Sdk.Razor.DesignTime.targets"
+            )
+        );
+    }
+
+    #[test]
+    fn parses_latest_dotnet_sdk_output() {
+        let output = "\
+8.0.126 [/usr/lib/dotnet/sdk]\n\
+9.0.308 [/home/test/.dotnet/sdk]\n\
+10.0.201 [/home/test/.dotnet/sdk]\n";
+
+        let (_, paths) = latest_razor_sdk_path_from_list_sdks(output).unwrap();
+
+        assert_eq!(
+            paths.compiler_dll,
+            PathBuf::from(
+                "/home/test/.dotnet/sdk/10.0.201/Sdks/Microsoft.NET.Sdk.Razor/source-generators/Microsoft.CodeAnalysis.Razor.Compiler.dll"
+            )
+        );
+        assert_eq!(
+            paths.design_time_targets,
+            PathBuf::from(
+                "/home/test/.dotnet/sdk/10.0.201/Sdks/Microsoft.NET.Sdk.Razor/targets/Microsoft.NET.Sdk.Razor.DesignTime.targets"
+            )
+        );
+    }
+
+    #[test]
+    fn version_key_sorts_numeric_segments() {
+        assert!(VersionKey::parse("10.0.201").unwrap() > VersionKey::parse("9.0.999").unwrap());
+    }
 }
