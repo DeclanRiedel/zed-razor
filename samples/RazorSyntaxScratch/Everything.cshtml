@@ -1,0 +1,102 @@
+@page "/scratch/{id:int?}"
+@model dynamic
+@namespace RazorLspProbe.SyntaxScratch
+@using System.Globalization
+@using static System.Math
+@inject IServiceProvider Services
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@removeTagHelper RazorLspProbe.TagHelpers.LegacyTagHelper, RazorLspProbe
+@tagHelperPrefix th:
+@layout "_ScratchLayout"
+
+@{
+    Layout = "_ScratchLayout";
+    ViewData["Title"] = "CSHTML Syntax Scratch";
+    var items = new[] { "alpha", "beta", "gamma" };
+    var selected = items.FirstOrDefault();
+}
+
+@functions {
+    private string FormatItem(string item)
+    {
+        return item.ToUpperInvariant();
+    }
+}
+
+@helper LegacyHelper(string value)
+{
+    <span class="legacy-helper">@value</span>
+}
+
+@section Head {
+    <meta name="scratch" content="true" />
+}
+
+@section Scripts {
+    <script>
+        console.log("cshtml scratch");
+    </script>
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>@ViewData["Title"]</title>
+</head>
+<body>
+    @* Razor comment in CSHTML. *@
+    <!-- HTML comment in CSHTML. -->
+
+    <h1>@ViewData["Title"]</h1>
+    <p>Literal at sign: @@scratch. Explicit expression: @(Pow(3, 2)).</p>
+    @if (true)
+    {
+        @:Text transition from a CSHTML code path.
+    }
+
+    <form asp-action="Save" method="post">
+        <input asp-for="Name" class="form-control" />
+        <th:input asp-for="Name" />
+        <button type="submit" disabled="@false">Save</button>
+    </form>
+
+    @if (selected is not null)
+    {
+        <p>@FormatItem(selected)</p>
+    }
+    else
+    {
+        <p>No selected item.</p>
+    }
+
+    @switch (selected)
+    {
+        case "alpha":
+            <p>Alpha branch.</p>
+            break;
+        default:
+            <p>Default branch.</p>
+            break;
+    }
+
+    <ul>
+        @foreach (var item in items)
+        {
+            <li data-item="@item">@LegacyHelper(item)</li>
+        }
+    </ul>
+
+    @try
+    {
+        <p>@await Task.FromResult("Awaited content")</p>
+    }
+    catch (Exception ex)
+    {
+        <p>@ex.Message</p>
+    }
+    finally
+    {
+        <p>Finally content.</p>
+    }
+</body>
+</html>

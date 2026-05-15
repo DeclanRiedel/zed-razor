@@ -1,0 +1,328 @@
+@page "/syntax-gallery"
+@page "/syntax-gallery/{OptionalSlug?}"
+@using System.Globalization
+@using static System.Math
+@inject WeatherForecastService ForecastService
+@implements IDisposable
+@attribute [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "RAZORPROBE:Syntax gallery")]
+@layout SampleLayout
+@rendermode @(new Microsoft.AspNetCore.Components.Web.InteractiveServerRenderMode())
+@preservewhitespace true
+
+@{
+    var generatedAt = DateTimeOffset.Now;
+    var projectedForecasts = Forecasts
+        .Select((forecast, index) => new { Forecast = forecast, Index = index })
+        .ToArray();
+    var localAttributes = new Dictionary<string, object>
+    {
+        ["data-local"] = "inline dictionary",
+        ["aria-live"] = "polite"
+    };
+}
+
+<PageTitle>Razor Syntax Gallery</PageTitle>
+
+<h1 id="syntax-gallery-title">Razor Syntax Gallery</h1>
+
+@* Razor comment with @code-looking text and <markup-looking text>. *@
+<!-- HTML comment with @DateTime.Now and <span>markup</span>. -->
+
+<p>
+    Literal at sign: @@example. Explicit expression: @(Pow(2, 3)).
+    Implicit expression: @generatedAt.ToString("HH:mm:ss", CultureInfo.InvariantCulture).
+</p>
+
+@if (true)
+{
+    @:Text rendered through a Razor text transition.
+}
+
+<CascadingValue Value="ThemeName" Name="Theme">
+    <SyntaxChild Title="Cascading and unmatched attributes"
+                 ThemeClass="@ThemeClass"
+                 data-child="component attribute"
+                 @attributes="localAttributes">
+        <p>@Message</p>
+    </SyntaxChild>
+</CascadingValue>
+
+<section class="attribute-patterns"
+         data-slug="@OptionalSlug"
+         data-null="@NullAttributeValue"
+         aria-disabled="@(!_enabled)"
+         hidden="@(!_enabled)"
+         @attributes="AdditionalAttributes">
+    <h2>Attributes</h2>
+    <input id="name-input"
+           class="@InputClass"
+           placeholder="Name"
+           value="@_name"
+           @oninput="UpdateName"
+           @onkeydown="HandleKeyDown" />
+    <input id="bound-name"
+           @bind="_boundName"
+           @bind:event="oninput"
+           @bind:after="AfterBind" />
+    <input id="enabled-checkbox" type="checkbox" @bind="_enabled" />
+    <textarea id="notes" @bind="_notes"></textarea>
+    <select id="summary-select" @bind="_selectedSummary">
+        @foreach (var summary in Forecasts.Select(forecast => forecast.Summary))
+        {
+            <option value="@summary">@summary</option>
+        }
+    </select>
+    <button type="button"
+            @onclick="Increment"
+            @onclick:preventDefault="true"
+            @onclick:stopPropagation="true">
+        Increment
+    </button>
+    <button type="button" disabled>Minimized boolean attribute</button>
+    <progress max="10" value="@_count"></progress>
+    <meter min="0" max="10" value="@_count"></meter>
+    <img alt="empty inline image probe" src="data:," />
+    <br />
+    <hr />
+</section>
+
+<section class="control-flow">
+    <h2>Control Flow</h2>
+
+    @if (_count == 0)
+    {
+        <p>The counter is zero.</p>
+    }
+    else if (_count is > 0 and < 3)
+    {
+        <p>The counter is small.</p>
+    }
+    else
+    {
+        <p>The counter is @_count.</p>
+    }
+
+    @switch (_selectedSummary)
+    {
+        case "Mild":
+            <p>Switch branch: mild weather.</p>
+            break;
+        case "Warm":
+        case "Hot":
+            <p>Switch branch: warmer weather.</p>
+            break;
+        default:
+            <p>Switch branch: unknown summary.</p>
+            break;
+    }
+
+    <ul>
+        @for (var index = 0; index < projectedForecasts.Length; index++)
+        {
+            <li>@index: @projectedForecasts[index].Forecast.Summary</li>
+        }
+    </ul>
+
+    <dl>
+        @foreach (var projected in projectedForecasts)
+        {
+            <dt @key="projected.Forecast.Date">@projected.Forecast.Date</dt>
+            <dd>@projected.Forecast.TemperatureC&deg;C / @projected.Forecast.TemperatureF&deg;F</dd>
+        }
+    </dl>
+
+    @{
+        var whileCount = 0;
+        var doCount = 0;
+    }
+
+    @while (whileCount < 1)
+    {
+        whileCount++;
+        <p>Rendered from a while block.</p>
+    }
+
+    @do
+    {
+        doCount++;
+        <p>Rendered from a do block.</p>
+    }
+    while (doCount < 1);
+
+    @try
+    {
+        <p>Try block value: @Forecasts.Count.</p>
+    }
+    catch (InvalidOperationException ex)
+    {
+        <p>Caught exception: @ex.Message</p>
+    }
+    finally
+    {
+        <p>Finally block rendered.</p>
+    }
+
+    @lock (_gate)
+    {
+        <p>Lock block rendered.</p>
+    }
+
+    @using (BeginScope("markup using block"))
+    {
+        <p>Using block rendered.</p>
+    }
+</section>
+
+<section class="component-patterns" @ref="_componentSection">
+    <h2>Components</h2>
+
+    <ProbeCard Title="@($"ProbeCard {_count}")" Count="_count" OnIncrement="Increment">
+        <p>Child content inside a component parameter.</p>
+        <button type="button" @onclick="Increment">Nested event callback</button>
+    </ProbeCard>
+
+    <GenericDisplay TItem="WeatherForecast"
+                    Items="Forecasts"
+                    SelectedItemChanged="SelectForecast"
+                    class="generic-weather-display">
+        <Header>
+            <strong>Templated generic component</strong>
+        </Header>
+        <RowTemplate Context="forecast">
+            <span>@forecast.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+            <span>@forecast.Summary</span>
+            <span>@forecast.TemperatureC&deg;C</span>
+        </RowTemplate>
+    </GenericDisplay>
+
+    @if (_selectedForecast is not null)
+    {
+        <p>Selected forecast: @_selectedForecast.Summary</p>
+    }
+
+    @InlineFragment
+    @ForecastTemplate(Forecasts.FirstOrDefault() ?? EmptyForecast)
+</section>
+
+<section class="code-patterns">
+    <h2>Code Blocks</h2>
+    <p>@FunctionBlockValue</p>
+    <p>@LocalFunctionMessage()</p>
+    <p>@nameof(WeatherForecast.TemperatureC): @Forecasts.Sum(forecast => forecast.TemperatureC)</p>
+    <pre>@VerbatimText</pre>
+</section>
+
+@functions {
+    private string FunctionBlockValue => "Value from @functions.";
+}
+
+@code {
+    private readonly object _gate = new();
+    private readonly WeatherForecast EmptyForecast = new(DateOnly.FromDateTime(DateTime.Today), 0, "Empty");
+    private ElementReference _componentSection;
+    private int _count;
+    private bool _enabled = true;
+    private string _name = "Razor";
+    private string _boundName = "Bound";
+    private string _notes = "Notes with <markup> and @razor.";
+    private string _selectedSummary = "Mild";
+    private WeatherForecast? _selectedForecast;
+
+    [Parameter]
+    public string? OptionalSlug { get; set; }
+
+    private IReadOnlyList<WeatherForecast> Forecasts { get; set; } = [];
+
+    private IReadOnlyDictionary<string, object> AdditionalAttributes { get; } =
+        new Dictionary<string, object>
+        {
+            ["data-splat"] = "component-level attributes",
+            ["role"] = "region"
+        };
+
+    private string ThemeName => _enabled ? "interactive" : "disabled";
+
+    private string ThemeClass => _enabled ? "theme-enabled" : "theme-disabled";
+
+    private string InputClass => _name.Length > 4 ? "long-name" : "short-name";
+
+    private string? NullAttributeValue => null;
+
+    private string Message => _count switch
+    {
+        0 => "No clicks yet.",
+        1 => "One click.",
+        _ => $"{_count} clicks."
+    };
+
+    private string VerbatimText => """
+        Raw string literal with <section>, @symbol, and "quotes".
+        """;
+
+    private RenderFragment InlineFragment => @<p>Inline RenderFragment with @_boundName.</p>;
+
+    private RenderFragment<WeatherForecast> ForecastTemplate => forecast =>
+        @<p>Template delegate: @forecast.Summary on @forecast.Date.</p>;
+
+    protected override void OnInitialized()
+    {
+        Forecasts = ForecastService.GetForecasts();
+        _selectedSummary = Forecasts.FirstOrDefault()?.Summary ?? _selectedSummary;
+    }
+
+    private void Increment()
+    {
+        _count++;
+    }
+
+    private void UpdateName(ChangeEventArgs args)
+    {
+        _name = args.Value?.ToString() ?? string.Empty;
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            _notes = $"Submitted {_name}";
+        }
+    }
+
+    private void AfterBind()
+    {
+        _notes = $"Bound value changed to {_boundName}";
+    }
+
+    private Task SelectForecast(WeatherForecast forecast)
+    {
+        _selectedForecast = forecast;
+        return Task.CompletedTask;
+    }
+
+    private string LocalFunctionMessage()
+    {
+        static string Format(int count)
+        {
+            return count.ToString(CultureInfo.InvariantCulture);
+        }
+
+        return $"Local function count: {Format(_count)}";
+    }
+
+    private static IDisposable BeginScope(string name)
+    {
+        return new ProbeScope(name);
+    }
+
+    private sealed class ProbeScope(string name) : IDisposable
+    {
+        public void Dispose()
+        {
+            GC.KeepAlive(name);
+        }
+    }
+
+    public void Dispose()
+    {
+    }
+}

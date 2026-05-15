@@ -1,0 +1,33 @@
+@namespace RazorLspProbe.Components
+@implements IAsyncDisposable
+
+<article class="syntax-child @ThemeClass" @attributes="AdditionalAttributes">
+    <h3>@Title</h3>
+    <p>Theme from cascading parameter: @(CascadedTheme ?? "none")</p>
+
+    <div>
+        @ChildContent
+    </div>
+</article>
+
+@code {
+    [CascadingParameter(Name = "Theme")]
+    public string? CascadedTheme { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = "Child content";
+
+    [Parameter]
+    public string? ThemeClass { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public ValueTask DisposeAsync()
+    {
+        return ValueTask.CompletedTask;
+    }
+}

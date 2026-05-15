@@ -184,9 +184,13 @@
 
               exec "${runReal}/bin/zed-razor-run-real-lsp-dev" \
                 "$sample_dir" \
+                "$sample_dir/Components/Pages/SyntaxGallery.razor" \
                 "$sample_dir/Components/Pages/Counter.razor" \
                 "$sample_dir/Components/App.razor" \
-                "$sample_dir/Components/ProbeCard.razor"
+                "$sample_dir/Components/ProbeCard.razor" \
+                "$sample_dir/Components/GenericDisplay.razor" \
+                "$sample_dir/Components/SyntaxChild.razor" \
+                "$extension_dir/samples/RazorSyntaxScratch/Everything.cshtml"
             '';
           };
 

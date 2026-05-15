@@ -1,0 +1,60 @@
+@typeparam TItem
+@implements IDisposable
+
+<section class="generic-display" @attributes="AdditionalAttributes">
+    @if (Header is not null)
+    {
+        <header>@Header</header>
+    }
+
+    @if (Items is null || !Items.Any())
+    {
+        <p>No items were supplied.</p>
+    }
+    else
+    {
+        <ol>
+            @foreach (var item in Items)
+            {
+                <li @key="item">
+                    @if (RowTemplate is not null)
+                    {
+                        @RowTemplate(item)
+                    }
+                    else
+                    {
+                        <span>@item</span>
+                    }
+
+                    <button type="button" @onclick="() => Select(item)">Select</button>
+                </li>
+            }
+        </ol>
+    }
+</section>
+
+@code {
+    [Parameter]
+    public IEnumerable<TItem>? Items { get; set; }
+
+    [Parameter]
+    public RenderFragment? Header { get; set; }
+
+    [Parameter]
+    public RenderFragment<TItem>? RowTemplate { get; set; }
+
+    [Parameter]
+    public EventCallback<TItem> SelectedItemChanged { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private async Task Select(TItem item)
+    {
+        await SelectedItemChanged.InvokeAsync(item);
+    }
+
+    public void Dispose()
+    {
+    }
+}
