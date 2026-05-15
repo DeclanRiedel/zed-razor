@@ -1,0 +1,48 @@
+@page "/"
+@inject WeatherForecastService ForecastService
+
+<PageTitle>Razor LSP Probe</PageTitle>
+
+<h1>Razor LSP Probe</h1>
+
+<ProbeCard Title="Counter" Count="_count" OnIncrement="Increment">
+    <p id="probe-message">@Message</p>
+    <button class="btn btn-primary" @onclick="Increment">Increment</button>
+</ProbeCard>
+
+<section class="forecast-list">
+    @foreach (var forecast in Forecasts)
+    {
+        <article class="forecast-row" @key="forecast.Date">
+            <strong>@forecast.Date.ToShortDateString()</strong>
+            <span>@forecast.TemperatureC &deg;C</span>
+            <span>@forecast.TemperatureF &deg;F</span>
+            <span>@forecast.Summary</span>
+        </article>
+    }
+</section>
+
+@code {
+    private int _count;
+
+    private IReadOnlyList<WeatherForecast> Forecasts { get; set; } = [];
+
+    private string Message => _count == 1
+        ? "Clicked once"
+        : $"Clicked {_count} times";
+
+    protected override void OnInitialized()
+    {
+        Forecasts = ForecastService.GetForecasts();
+    }
+
+    private void Increment()
+    {
+        _count++;
+    }
+
+    private string IntentionalDiagnostic()
+    {
+        return MissingProbeSymbol.ToString();
+    }
+}

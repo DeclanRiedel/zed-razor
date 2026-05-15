@@ -1,0 +1,26 @@
+<section class="probe-card">
+    <header>
+        <h2>@Title</h2>
+        <p>Count: @Count</p>
+    </header>
+
+    <div class="probe-card-body">
+        @ChildContent
+    </div>
+
+    <button type="button" @onclick="OnIncrement">Invoke callback</button>
+</section>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public int Count { get; set; }
+
+    [Parameter]
+    public EventCallback OnIncrement { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
