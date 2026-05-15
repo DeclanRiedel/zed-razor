@@ -241,7 +241,6 @@ enum ServerPath {
 struct RazorExtensionPaths {
     compiler_dll: String,
     extension_dll: String,
-    design_time_targets: Option<String>,
     log_dir: String,
     uses_sdk_paths: bool,
 }
@@ -284,7 +283,6 @@ impl RazorExtensionPaths {
         Ok(Self {
             compiler_dll: path_to_string(&compiler_dll),
             extension_dll: path_to_string(&extension_dll),
-            design_time_targets: design_time_targets.map(|path| path_to_string(&path)),
             log_dir,
             uses_sdk_paths,
         })
@@ -339,15 +337,6 @@ fn default_razor_args(razor_extension: &RazorExtensionPaths) -> Vec<String> {
         "--extensionLogDirectory={}",
         razor_extension.log_dir
     ));
-    args.push(format!(
-        "--razorSourceGenerator={}",
-        razor_extension.compiler_dll
-    ));
-
-    if let Some(design_time_targets) = &razor_extension.design_time_targets {
-        args.push(format!("--razorDesignTimePath={design_time_targets}"));
-    }
-
     args.push(format!("--extension={}", razor_extension.extension_dll));
     args
 }
@@ -698,5 +687,28 @@ mod tests {
     #[test]
     fn version_key_sorts_numeric_segments() {
         assert!(VersionKey::parse("10.0.201").unwrap() > VersionKey::parse("9.0.999").unwrap());
+    }
+
+    #[test]
+    fn razor_args_do_not_use_removed_roslyn_options() {
+        let paths = RazorExtensionPaths {
+            compiler_dll: "/sdk/Microsoft.CodeAnalysis.Razor.Compiler.dll".to_string(),
+            extension_dll: "/extension/Microsoft.VisualStudioCode.RazorExtension.dll".to_string(),
+            log_dir: "/logs".to_string(),
+            uses_sdk_paths: true,
+        };
+
+        let args = default_razor_args(&paths);
+
+        assert!(args.contains(&"--extensionLogDirectory=/logs".to_string()));
+        assert!(args.contains(
+            &"--extension=/extension/Microsoft.VisualStudioCode.RazorExtension.dll".to_string()
+        ));
+        assert!(!args
+            .iter()
+            .any(|arg| arg.starts_with("--razorSourceGenerator=")));
+        assert!(!args
+            .iter()
+            .any(|arg| arg.starts_with("--razorDesignTimePath=")));
     }
 }
