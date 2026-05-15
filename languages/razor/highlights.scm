@@ -43,6 +43,9 @@
 
 (razor_rendermode) @tag
 
+((element) @type
+  (#match? @type "^<[A-Z]"))
+
 [
   (razor_html_attribute)
   (razor_attribute_name)
