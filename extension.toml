@@ -1,7 +1,7 @@
 id = "razor-lsp"
 name = "Razor LSP"
 description = "Experimental Razor and Blazor language support for local Zed bridge work."
-version = "0.1.11"
+version = "0.1.12"
 schema_version = 1
 authors = ["Declan"]
 repository = "https://github.com/declan/zed-razor-lsp"
