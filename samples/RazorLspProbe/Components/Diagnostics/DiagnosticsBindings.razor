@@ -1,0 +1,28 @@
+@page "/diagnostics/bindings"
+
+<PageTitle>Diagnostics - Bindings</PageTitle>
+
+<section class="diagnostics diagnostics-bindings">
+    <h1>Binding and Event Diagnostics</h1>
+
+    <InputText @bind-Value="_count" />
+    <input @bind="_name" @bind:event="oninput" @bind:after="AfterBindWithArgument" />
+    <button type="button" @onclick="HandleClickWithReturnValue">Bad click handler</button>
+    <button type="button" @onclick="MissingClickHandler">Missing click handler</button>
+</section>
+
+@code {
+    private int _count;
+    private string _name = "Bindings";
+
+    private Task AfterBindWithArgument(string value)
+    {
+        GC.KeepAlive(value);
+        return Task.CompletedTask;
+    }
+
+    private string HandleClickWithReturnValue()
+    {
+        return "not an event callback result";
+    }
+}

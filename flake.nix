@@ -189,7 +189,11 @@
                 "$sample_dir/Components/App.razor" \
                 "$sample_dir/Components/ProbeCard.razor" \
                 "$sample_dir/Components/GenericDisplay.razor" \
-                "$sample_dir/Components/SyntaxChild.razor"
+                "$sample_dir/Components/SyntaxChild.razor" \
+                "$sample_dir/Components/Diagnostics/DiagnosticsCSharp.razor" \
+                "$sample_dir/Components/Diagnostics/DiagnosticsComponents.razor" \
+                "$sample_dir/Components/Diagnostics/DiagnosticsBindings.razor" \
+                "$sample_dir/Components/Diagnostics/DiagnosticsMarkup.razor"
             '';
           };
 

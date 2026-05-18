@@ -1,0 +1,34 @@
+@page "/diagnostics/csharp"
+
+<PageTitle>Diagnostics - C#</PageTitle>
+
+<section class="diagnostics diagnostics-csharp">
+    <h1>C# Diagnostics</h1>
+    <p>Undefined symbol: @MissingProbeSymbol</p>
+    <p>Bad assignment: @_badNumber</p>
+    <p>Nullable mismatch: @_requiredText.Length</p>
+    <p>Broken generic call: @FormatForecasts(Forecasts)</p>
+</section>
+
+@code {
+    private int _badNumber = "not an integer";
+    private string? _requiredText;
+    private IReadOnlyList<WeatherForecast> Forecasts { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        Forecasts = ForecastService.GetForecasts();
+        _requiredText = null;
+    }
+
+    private static string FormatForecasts(IReadOnlyList<string> forecasts)
+    {
+        return string.Join(", ", forecasts);
+    }
+
+    private void MissingSemicolon()
+    {
+        var local = 42
+        GC.KeepAlive(local);
+    }
+}

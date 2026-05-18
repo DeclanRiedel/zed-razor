@@ -5,10 +5,10 @@
 
 <h1>Razor LSP Probe</h1>
 
-<ProbeCar Title="Counter" Count="_count" OnIncrement="Increment">
+<ProbeCard Title="Counter" Count="_count" OnIncrement="Increment">
     <p id="probe-message">@Message</p>
     <button class="btn btn-primary" @onclick="Increment">Increment</button>
-</ProbeCar>
+</ProbeCard>
 
 <section class="forecast-list">
     @foreach (var forecast in Forecasts)
@@ -23,7 +23,7 @@
 </section>
 
 @code {
-    private int _count
+    private int _count;
 
     private IReadOnlyList<WeatherForecast> Forecasts { get; set; } = [];
 
@@ -41,8 +41,8 @@
         _count++;
     }
 
-    private string IntentionalDiagnostic()
+    private string DiagnosticProbe()
     {
-        return MissingProbeSymbol.ToString();
+        return Message;
     }
 }

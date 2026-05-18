@@ -1,0 +1,32 @@
+@page "/diagnostics/markup"
+
+<PageTitle>Diagnostics - Markup</PageTitle>
+
+<section class="diagnostics diagnostics-markup">
+    <h1>Markup and Razor Structure Diagnostics</h1>
+
+    <p class="first" class="duplicate">Duplicate attributes should be reported.</p>
+
+    @if (DateTime.Today.Day > 0)
+    {
+        <article>
+            <h2>Missing closing tags</h2>
+            <p>This paragraph is intentionally left open.
+        </article>
+    }
+
+    <ul>
+        @foreach (var item in Items)
+        {
+            <li>@item.Name</li>
+        }
+    </ul>
+
+    @if (true)
+    {
+        <span>Missing closing brace for this Razor block.</span>
+</section>
+
+@code {
+    private IReadOnlyList<string> Items { get; } = ["Alpha", "Beta"];
+}

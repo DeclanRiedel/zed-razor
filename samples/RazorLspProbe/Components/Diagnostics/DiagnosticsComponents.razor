@@ -1,0 +1,40 @@
+@page "/diagnostics/components"
+
+<PageTitle>Diagnostics - Components</PageTitle>
+
+<section class="diagnostics diagnostics-components">
+    <h1>Component Diagnostics</h1>
+
+    <ProbeCard Title="Wrong count type"
+               Count="CountAsText"
+               UnknownParameter="true"
+               OnIncrement="IncrementWithArgument">
+        <p>Count expects an int, UnknownParameter does not exist, and the callback shape is wrong.</p>
+    </ProbeCard>
+
+    <MissingComponent Title="Unknown component" Count="1" />
+
+    <GenericDisplay TItem="WeatherForecast"
+                    Items="StringItems"
+                    SelectedItemChanged="SelectString">
+        <Header>
+            <strong>Generic parameter mismatch</strong>
+        </Header>
+    </GenericDisplay>
+</section>
+
+@code {
+    private string CountAsText { get; set; } = "five";
+    private IReadOnlyList<string> StringItems { get; } = ["Hot", "Cold"];
+
+    private void IncrementWithArgument(int value)
+    {
+        GC.KeepAlive(value);
+    }
+
+    private Task SelectString(string value)
+    {
+        GC.KeepAlive(value);
+        return Task.CompletedTask;
+    }
+}
