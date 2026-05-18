@@ -1,0 +1,88 @@
+@page "/highlight-attributes"
+@inject WeatherForecastService WeatherForecastService
+
+<PageTitle>Highlight Attributes</PageTitle>
+
+<section class="highlight-gallery"
+         data-state="@ThemeName"
+         style="display: grid; gap: 0.75rem; border: 1px solid currentColor;"
+         aria-live="polite">
+    <h1>Attribute Highlight Gallery</h1>
+
+    <button type="button"
+            class="btn btn-primary"
+            disabled="@(!_enabled)"
+            @onclick="Increment"
+            @onclick:preventDefault="true">
+        Increment @_count
+    </button>
+
+    <input id="highlight-name"
+           name="highlight-name"
+           class="@InputClass"
+           value="@_name"
+           @onchange="UpdateName"
+           @bind:event="oninput" />
+
+    <ProbeCard Title="@($"Count {_count}")"
+               Count="_count"
+               OnIncrement="Increment"
+               data-component="probe-card"
+               aria-label="Probe card sample">
+        <p class="probe-message">@Message</p>
+    </ProbeCard>
+
+    <GenericDisplay TItem="WeatherForecast"
+                    Items="Forecasts"
+                    SelectedItemChanged="SelectForecast"
+                    class="forecast-display">
+        <Header>
+            <strong>Weather forecasts</strong>
+        </Header>
+        <RowTemplate Context="forecast">
+            <span class="forecast-summary">@forecast.Summary</span>
+            <span style="@($"color: {GetTemperatureColor(forecast.TemperatureC)}")">
+                @forecast.TemperatureC &deg;C
+            </span>
+        </RowTemplate>
+    </GenericDisplay>
+</section>
+
+@code {
+    private int _count;
+    private bool _enabled = true;
+    private string _name = "Attributes";
+    private IReadOnlyList<WeatherForecast> Forecasts { get; set; } = [];
+
+    private string ThemeName => _enabled ? "active" : "inactive";
+
+    private string InputClass => _name.Length > 8 ? "long-name" : "short-name";
+
+    private string Message => _count == 1 ? "Clicked once" : $"Clicked {_count} times";
+
+    protected override void OnInitialized()
+    {
+        Forecasts = WeatherForecastService.GetForecasts();
+    }
+
+    private void Increment()
+    {
+        _count++;
+    }
+
+    private void UpdateName(ChangeEventArgs args)
+    {
+        _name = args.Value?.ToString() ?? string.Empty;
+    }
+
+    private Task SelectForecast(WeatherForecast forecast)
+    {
+        GC.KeepAlive(forecast);
+        return Task.CompletedTask;
+    }
+
+    private static string GetTemperatureColor(int temperature)
+    {
+        return temperature > 20 ? "tomato" : "royalblue";
+    }
+}

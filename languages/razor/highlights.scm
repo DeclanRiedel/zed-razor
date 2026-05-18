@@ -240,13 +240,11 @@
 (boolean_literal) @boolean
 
 [
-  (razor_html_attribute)
   (razor_attribute_name)
   (razor_attribute_modifier)
 ] @attribute
 
 [
-  (razor_attribute_value)
   (string_literal_content)
   (string_literal)
   (raw_string_literal)
