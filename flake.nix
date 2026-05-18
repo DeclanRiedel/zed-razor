@@ -189,8 +189,7 @@
                 "$sample_dir/Components/App.razor" \
                 "$sample_dir/Components/ProbeCard.razor" \
                 "$sample_dir/Components/GenericDisplay.razor" \
-                "$sample_dir/Components/SyntaxChild.razor" \
-                "$extension_dir/samples/RazorSyntaxScratch/Everything.cshtml"
+                "$sample_dir/Components/SyntaxChild.razor"
             '';
           };
 
