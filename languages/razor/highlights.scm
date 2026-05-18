@@ -245,6 +245,7 @@
 
 [
   (razor_attribute_name)
+  (razor_attribute_suffix)
   (razor_attribute_modifier)
 ] @attribute
 

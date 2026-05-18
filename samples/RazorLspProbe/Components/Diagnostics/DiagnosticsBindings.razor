@@ -1,4 +1,5 @@
 @page "/diagnostics/bindings"
+@using Microsoft.AspNetCore.Components.Web
 
 <PageTitle>Diagnostics - Bindings</PageTitle>
 
@@ -6,7 +7,8 @@
     <h1>Binding and Event Diagnostics</h1>
 
     <InputText @bind-Value="_count" />
-    <input @bind="_name" @bind:event="oninput" @bind:after="AfterBindWithArgument" />
+    <input @bind="_name" @bind:event="oninput" />
+    <input @bind="_afterName" @bind:event="oninput" @bind:after="AfterBindWithArgument" />
     <button type="button" @onclick="HandleClickWithReturnValue">Bad click handler</button>
     <button type="button" @onclick="MissingClickHandler">Missing click handler</button>
 </section>
@@ -14,6 +16,7 @@
 @code {
     private int _count;
     private string _name = "Bindings";
+    private string _afterName = "After";
 
     private Task AfterBindWithArgument(string value)
     {
