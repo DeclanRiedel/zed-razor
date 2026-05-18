@@ -235,6 +235,10 @@
 (razor_comment) @comment
 (html_comment) @comment
 
+(tag_name) @tag
+(html_attribute_name) @attribute
+(html_attribute_value) @string
+
 (razor_rendermode) @constant
 (razor_case_condition) @constant
 (boolean_literal) @boolean

@@ -1,7 +1,7 @@
 id = "razor-lsp"
 name = "Razor LSP"
 description = "Experimental Razor and Blazor language support for local Zed bridge work."
-version = "0.1.13"
+version = "0.1.14"
 schema_version = 1
 authors = ["Declan"]
 repository = "https://github.com/declan/zed-razor-lsp"
@@ -11,5 +11,5 @@ name = "Roslyn Razor"
 languages = ["Razor"]
 
 [grammars.razor]
-repository = "https://github.com/tris203/tree-sitter-razor"
-commit = "a3399c26610817c6d32c7643793caf3729cfb6d2"
+repository = "git@github.com:DeclanRiedel/tree-sitter-razor.git"
+commit = "e9bdf323645065361e516aed3adacce320be37f6"

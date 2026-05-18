@@ -185,6 +185,7 @@
               exec "${runReal}/bin/zed-razor-run-real-lsp-dev" \
                 "$sample_dir" \
                 "$sample_dir/Components/Pages/SyntaxGallery.razor" \
+                "$sample_dir/Components/Pages/ObscureSyntaxGallery.razor" \
                 "$sample_dir/Components/Pages/HighlightAttributes.razor" \
                 "$sample_dir/Components/Pages/Counter.razor" \
                 "$sample_dir/Components/App.razor" \
@@ -194,7 +195,8 @@
                 "$sample_dir/Components/Diagnostics/DiagnosticsCSharp.razor" \
                 "$sample_dir/Components/Diagnostics/DiagnosticsComponents.razor" \
                 "$sample_dir/Components/Diagnostics/DiagnosticsBindings.razor" \
-                "$sample_dir/Components/Diagnostics/DiagnosticsMarkup.razor"
+                "$sample_dir/Components/Diagnostics/DiagnosticsMarkup.razor" \
+                "$sample_dir/Components/Diagnostics/DiagnosticsObscureSyntax.razor"
             '';
           };
 

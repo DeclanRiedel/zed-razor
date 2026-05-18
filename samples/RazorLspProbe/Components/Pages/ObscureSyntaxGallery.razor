@@ -1,0 +1,233 @@
+@page "/obscure-syntax"
+@namespace RazorLspProbe.Components.Pages
+@using System.Diagnostics.CodeAnalysis
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Components.Forms
+@implements IAsyncDisposable
+@attribute [SuppressMessage("RazorProbe", "OBSCURE001:Stress Razor syntax")]
+@layout SampleLayout
+@rendermode @(new Microsoft.AspNetCore.Components.Web.InteractiveServerRenderMode(prerender: false))
+@preservewhitespace true
+
+@{
+    var localAttributes = new Dictionary<string, object?>
+    {
+        ["data-generated"] = DateTimeOffset.Now.ToUnixTimeSeconds(),
+        ["aria-describedby"] = "obscure-description",
+        ["hidden"] = false,
+    };
+
+    RenderFragment inlineList = @<ul>
+        @foreach (var item in Items)
+        {
+            <li @key="item">@item.Name: @item.Value</li>
+        }
+    </ul>;
+}
+
+<PageTitle>Obscure Razor Syntax</PageTitle>
+
+<section id="obscure-description"
+         class="obscure-shell @(_enabled ? "enabled" : "disabled")"
+         style="display: grid; gap: 0.75rem; --accent-color: rebeccapurple;"
+         data-mode="@Mode"
+         data-null="@NullValue"
+         @attributes="localAttributes">
+    <h1>Obscure Razor Syntax</h1>
+
+    @* Razor comment containing <Nested Tag="@Value" /> and @{ var ignored = true; }. *@
+    <!-- HTML comment containing @DateTime.UtcNow and <ProbeCard Title="Ignored" />. -->
+
+    <p>
+        Literal at signs: @@first and support@example.com.
+        Explicit generic expression: @(Echo<int>(_count)).
+        Implicit expression chain: @DateTimeOffset.UtcNow.UtcDateTime.Kind.
+    </p>
+
+    <p>Loose text transition is covered in the diagnostics stress file.</p>
+    <text>Explicit text tag with @Mode and <strong>markup-looking text</strong>.</text>
+
+    <form method="post"
+          @onsubmit="Submit"
+          @onsubmit:preventDefault="true"
+          @onsubmit:stopPropagation="true">
+        <InputText id="input-text"
+                   class="@InputClass"
+                   Value="_name"
+                   ValueChanged="SetName"
+                   ValueExpression="() => _name" />
+        <input id="two-way"
+               name="two-way"
+               @bind:get="_name"
+               @bind:set="SetName" />
+        <button type="submit" disabled="@(!_enabled)">Submit</button>
+    </form>
+
+    <svg viewBox="0 0 100 30" role="img" aria-label="svg syntax sample">
+        <title>Inline SVG</title>
+        <path d="M 5 25 L 30 5 L 55 25 Z" fill="currentColor" />
+        <text x="60" y="20">@_count</text>
+    </svg>
+
+    <style>
+        .obscure-shell[data-mode="editing"] .probe-card {
+            border-color: var(--accent-color);
+        }
+    </style>
+
+    <script type="module">
+        const razorProbe = "@Mode";
+        console.debug("razor probe", razorProbe);
+    </script>
+
+    @if (_enabled)
+    {
+        <ProbeCard @ref="_probeCard"
+                   Title="@($"Probe {_count}")"
+                   Count="_count"
+                   OnIncrement="Increment"
+                   data-probe-card="true">
+            <ChildContent>
+                <p>@nameof(ProbeCard): @_name</p>
+                @inlineList
+            </ChildContent>
+        </ProbeCard>
+    }
+    else
+    {
+        <p role="status">Disabled branch.</p>
+    }
+
+    @switch (Mode)
+    {
+        case "editing" when _count > 0:
+            <p>Editing with count @_count.</p>
+            break;
+        case "readonly":
+            <p>Readonly mode.</p>
+            break;
+        default:
+            <p>Fallback mode: @Mode.</p>
+            break;
+    }
+
+    @try
+    {
+        @RenderItem(Items.FirstOrDefault())
+    }
+    catch (InvalidOperationException exception) when (exception.Message.Length > 0)
+    {
+        <p>@exception.Message</p>
+    }
+    finally
+    {
+        <p>Try/catch/finally footer.</p>
+    }
+
+    @using (BeginScope(nameof(ObscureSyntaxGallery)))
+    {
+        <p>Using scope with generic component name.</p>
+    }
+
+    @lock (_gate)
+    {
+        <p>Lock block with @(_gate.GetHashCode()).</p>
+    }
+
+    @{
+        var whileIndex = 0;
+        var doIndex = 0;
+    }
+
+    @while (whileIndex++ < 1)
+    {
+        <p>While branch.</p>
+    }
+
+    @do
+    {
+        <p>Do branch.</p>
+        doIndex++;
+    }
+    while (doIndex < 1);
+</section>
+
+@code {
+    private readonly object _gate = new();
+    private ProbeCard? _probeCard;
+    private bool _enabled = true;
+    private int _count;
+    private string _name = "Obscure";
+
+    [Parameter]
+    public string Mode { get; set; } = "editing";
+
+    private string? NullValue => null;
+
+    private string InputClass => _name switch
+    {
+        { Length: > 8 } => "long input-name",
+        { Length: 0 } => "empty input-name",
+        _ => "short input-name",
+    };
+
+    private IReadOnlyList<ObscureItem> Items { get; } =
+    [
+        new("Alpha", 1),
+        new("Beta", 2),
+    ];
+
+    private static TValue Echo<TValue>(TValue value)
+    {
+        return value;
+    }
+
+    private void Increment()
+    {
+        _count++;
+    }
+
+    private void SetName(string? value)
+    {
+        _name = value ?? string.Empty;
+    }
+
+    private Task Submit()
+    {
+        _enabled = Regex.IsMatch(_name, @"\S");
+        return Task.CompletedTask;
+    }
+
+    private void AfterBind()
+    {
+        _count++;
+    }
+
+    private RenderFragment RenderItem(ObscureItem? item)
+    {
+        return item is null
+            ? @<p>No item.</p>
+            : @<p>@item.Name has value @item.Value.</p>;
+    }
+
+    private static IDisposable BeginScope(string name)
+    {
+        return new ProbeScope(name);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        GC.KeepAlive(_probeCard);
+        return ValueTask.CompletedTask;
+    }
+
+    private sealed record ObscureItem(string Name, int Value);
+
+    private sealed class ProbeScope(string name) : IDisposable
+    {
+        public void Dispose()
+        {
+            GC.KeepAlive(name);
+        }
+    }
+}

@@ -1,0 +1,64 @@
+@page "/diagnostics/obscure-syntax"
+@typeparam
+@rendermode @(MissingRenderModeFactory.Create())
+@preservewhitespace maybe
+
+<PageTitle>Diagnostics - Obscure Syntax</PageTitle>
+
+<section class="diagnostics-obscure"
+         class="duplicate-class"
+         @bind:get="_missingBoundValue"
+         @bind:set="MissingSetter"
+         @onclick:preventDefault="notABool">
+    <h1>Obscure Syntax Diagnostics</h1>
+
+    @:Line transition with <broken> markup-looking text.
+    <text>Missing symbol in explicit expression: @(MissingProbeSymbol.ToString())</text>
+
+    <GenericDisplay TItem="MissingItem"
+                    Items="MissingItems"
+                    SelectedItemChanged="MissingSelect">
+        <Header>
+            <strong>Missing generic types</strong>
+        </Header>
+        <RowTemplate Context="row">
+            <span>@row.MissingProperty</span>
+        </RowTemplate>
+    </GenericDisplay>
+
+    <ProbeCard Title="Missing handler"
+               Count="_count"
+               OnIncrement="MissingIncrement">
+        <p>Component body with missing callback.</p>
+    </ProbeCard>
+
+    @switch (_count)
+    {
+        case 0
+            <p>Missing colon after case.</p>
+            break;
+        default:
+            <p>Default branch.</p>
+            break;
+    }
+
+    @try
+    {
+        <p>@MissingCall(</p>
+    }
+    catch (MissingException exception)
+    {
+        <p>@exception.Message</p>
+    }
+</section>
+
+@code {
+    private int _count;
+
+    private string BrokenProperty => ;
+
+    private void MissingSetter(string value)
+    {
+        _count = value.Length
+    }
+}
