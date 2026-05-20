@@ -127,6 +127,7 @@ function parseZedLog(filePath) {
   const countsByFile = new Map();
   const responseCountsByFile = new Map();
   const settledResponseCountsByFile = new Map();
+  const generatedFilesByFile = new Map();
   let currentDiagnosticFile = null;
   let projectInitializationComplete = false;
 
@@ -175,6 +176,12 @@ function parseZedLog(filePath) {
       continue;
     }
 
+    const generatedDiagnostics = line.match(/Getting C# diagnostics for (.+?\.g\.cs)/);
+    if (generatedDiagnostics && currentDiagnosticFile) {
+      addMapList(generatedFilesByFile, currentDiagnosticFile, generatedDiagnostics[1]);
+      continue;
+    }
+
     const reported = line.match(/Reporting ([0-9]+) diagnostics back to the client/);
     if (reported && currentDiagnosticFile) {
       addMapList(countsByFile, currentDiagnosticFile, Number(reported[1]));
@@ -187,6 +194,7 @@ function parseZedLog(filePath) {
     countsByFile,
     responseCountsByFile,
     settledResponseCountsByFile,
+    generatedFilesByFile,
   };
 }
 
@@ -254,6 +262,10 @@ function uniqueDiagnostics(diagnostics) {
   return unique;
 }
 
+function uniqueValues(values) {
+  return [...new Set(values)];
+}
+
 function summarize(options) {
   const zed = parseZedLog(options.zed);
   const rider = parseRiderLogs(options.rider);
@@ -262,6 +274,7 @@ function summarize(options) {
     ...zed.diagnosticsByFile.keys(),
     ...zed.countsByFile.keys(),
     ...zed.responseCountsByFile.keys(),
+    ...zed.generatedFilesByFile.keys(),
     ...rider.daemonStatesByFile.keys(),
   ]);
 
@@ -274,6 +287,8 @@ function summarize(options) {
     const zedSettledCounts = zed.settledResponseCountsByFile.get(file) || [];
     const zedFinalReportedCount = last(zedCounts);
     const zedFinalSettledReportedCount = last(zedSettledCounts);
+    const zedGeneratedFiles = uniqueValues(zed.generatedFilesByFile.get(file) || []);
+    const zedGeneratedFile = last(zedGeneratedFiles);
     const finalDiagnostics =
       zedFinalReportedCount === 0 ? [] : uniqueDiagnostics(zedDiagnostics);
     const finalSettledDiagnostics =
@@ -294,14 +309,18 @@ function summarize(options) {
       zedSettledTraceDiagnosticCount: zedSettledDiagnostics.length,
       zedSettledReportedCounts: zedSettledCounts,
       zedFinalSettledReportedCount,
+      zedGeneratedFile,
+      zedGeneratedFiles,
       riderFinalDaemonState: last(riderStates)?.state,
       zedDiagnostics: finalDiagnostics.map((diagnostic) => ({
+        generatedFile: diagnostic.generated_file || zedGeneratedFile,
         code: diagnostic.code,
         severity: diagnostic.severity,
         range: diagnostic.range,
         message: diagnostic.message,
       })),
       zedSettledDiagnostics: finalSettledDiagnostics.map((diagnostic) => ({
+        generatedFile: diagnostic.generated_file || zedGeneratedFile,
         code: diagnostic.code,
         severity: diagnostic.severity,
         range: diagnostic.range,
