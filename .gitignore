@@ -1,6 +1,8 @@
 /target/
 /extension.wasm
 /grammars/
-bin/
+bin/*
+!bin/mock-razor-lsp.js
+!bin/compare-razor-logs.js
 obj/
 samples/RazorLspProbe/.idea/

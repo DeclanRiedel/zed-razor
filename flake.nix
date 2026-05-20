@@ -231,6 +231,16 @@
               fi
             '';
           };
+
+          compareLogs = pkgs.writeShellApplication {
+            name = "zed-razor-compare-logs";
+            runtimeInputs = with pkgs; [
+              nodejs_22
+            ];
+            text = ''
+              exec node "$PWD/bin/compare-razor-logs.js" "$@"
+            '';
+          };
         in
         {
           zed-razor-check = {
@@ -266,6 +276,11 @@
           zed-razor-logs = {
             type = "app";
             program = "${logs}/bin/zed-razor-logs";
+          };
+
+          zed-razor-compare-logs = {
+            type = "app";
+            program = "${compareLogs}/bin/zed-razor-compare-logs";
           };
         }
       );
