@@ -243,6 +243,16 @@
 (razor_case_condition) @constant
 (boolean_literal) @boolean
 
+(razor_block
+  "at_block" @embedded
+  "{" @embedded
+  "}" @embedded)
+
+[
+  "at_implicit"
+  "at_explicit"
+] @embedded
+
 [
   (razor_attribute_name)
   (razor_attribute_suffix)
@@ -271,10 +281,12 @@
   "await" @keyword.control)
 
 [
-  "@"
   "<"
   ">"
   "</"
   "/>"
+] @punctuation.bracket
+
+[
   "="
 ] @punctuation.special
