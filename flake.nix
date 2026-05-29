@@ -58,7 +58,7 @@
               nix
             ];
             text = ''
-              extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-$PWD}"
+              extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-/home/declan/Work/zed-razor-lsp}"
               zed_fork="''${ZED_FORK_PATH:-/home/declan/Work/zed-fork}"
               scratch_dir="''${ZED_RAZOR_SCRATCH_DIR:-/tmp/zed-razor-extension-scratch}"
               output_dir="''${ZED_RAZOR_PACKAGE_DIR:-/tmp/zed-razor-extension-package}"
@@ -127,7 +127,7 @@
                 export ZED_STATELESS="''${ZED_STATELESS:-1}"
                 ${extraEnv}
 
-                extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-$PWD}"
+                extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-/home/declan/Work/zed-razor-lsp}"
                 if [ -f "$extension_dir/extension.toml" ]; then
                   if [ ! -x "$zed_fork/target/debug/zed-extension" ]; then
                     cd "$zed_fork"
@@ -169,7 +169,7 @@
               nix
             ];
             text = ''
-              extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-$PWD}"
+              extension_dir="''${ZED_RAZOR_EXTENSION_PATH:-/home/declan/Work/zed-razor-lsp}"
               sample_dir="$extension_dir/samples/RazorLspProbe"
 
               if [ ! -f "$extension_dir/extension.toml" ]; then
