@@ -202,7 +202,6 @@
   "at_typeparam"
   "at_namespace"
   "at_preservewhitespace"
-  "at_block"
   "at_lock"
   "at_section"
   "at_at_escape"
@@ -247,10 +246,6 @@
   "at_block" @embedded
   "{" @embedded
   "}" @embedded)
-
-((razor_block
-  "at_block" @keyword)
-  (#match? @keyword "^@(code|functions)$"))
 
 [
   "at_implicit"
