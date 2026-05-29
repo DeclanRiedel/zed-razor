@@ -200,6 +200,17 @@
             '';
           };
 
+          runDefaultReal = pkgs.writeShellApplication {
+            name = "zed-run";
+            text = ''
+              if [ "$#" -eq 0 ]; then
+                exec "${runSampleReal}/bin/zed-razor-run-sample-real-lsp-dev"
+              fi
+
+              exec "${runReal}/bin/zed-razor-run-real-lsp-dev" "$@"
+            '';
+          };
+
           runMock = runWithZedFork {
             name = "zed-razor-run-mock-lsp-dev";
             zedApp = "zed-razor-run-dev";
@@ -251,8 +262,9 @@
               Fast commands:
                 nix run .#zed-help
                 nix run .#zed-test
-                nix run .#zed-sample
+                nix run .#zed-run
                 nix run .#zed-run -- /path/to/blazor/project
+                nix run .#zed-sample
                 nix run .#zed-logs
                 nix run .#zed-close
 
@@ -316,7 +328,7 @@
 
           zed-run = {
             type = "app";
-            program = "${runReal}/bin/zed-razor-run-real-lsp-dev";
+            program = "${runDefaultReal}/bin/zed-run";
           };
 
           zed-sample = {

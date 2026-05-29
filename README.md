@@ -16,8 +16,9 @@ Useful local commands:
 ```sh
 nix run .#zed-help
 nix run .#zed-test
-nix run .#zed-sample
+nix run .#zed-run
 nix run .#zed-run -- /path/to/blazor/project
+nix run .#zed-sample
 nix run .#zed-logs
 nix run .#zed-close
 ```
