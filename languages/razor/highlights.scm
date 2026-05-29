@@ -243,9 +243,9 @@
 (boolean_literal) @boolean
 
 (razor_block
-  "at_block" @embedded
-  "{" @embedded
-  "}" @embedded)
+  "at_block" @variable
+  "{" @variable
+  "}" @variable)
 
 [
   "at_implicit"
