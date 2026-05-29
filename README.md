@@ -14,13 +14,29 @@ Current shape:
 Useful local commands:
 
 ```sh
+nix run .#zed-help
+nix run .#zed-test
+nix run .#zed-sample
+nix run .#zed-run -- /path/to/blazor/project
+nix run .#zed-logs
+nix run .#zed-close
+```
+
+Long-form equivalents:
+
+```sh
 nix run .#zed-razor-check
 nix run .#zed-razor-build-extension
 nix run .#zed-razor-close-dev
+nix run .#zed-razor-run-sample-real-lsp-dev
 nix run .#zed-razor-run-real-lsp-dev -- /path/to/blazor/project
 nix run .#zed-razor-run-mock-lsp-dev -- /path/to/blazor/project
 nix run .#zed-razor-logs
 ```
+
+Inside `nix develop`, the flake adds executable wrappers for the short commands:
+`zed-help`, `zed-test`, `zed-sample`, `zed-run`, `zed-mock`, `zed-logs`,
+`zed-compare-logs`, and `zed-close`.
 
 The launch commands use `/home/declan/Work/zed-fork` by default. Set `ZED_FORK_PATH`
 to use another Zed checkout. They rebuild `extension.wasm`, close the previous debug

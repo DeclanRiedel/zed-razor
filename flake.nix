@@ -241,8 +241,104 @@
               exec node "$PWD/bin/compare-razor-logs.js" "$@"
             '';
           };
+
+          help = pkgs.writeShellApplication {
+            name = "zed-help";
+            text = ''
+              cat <<'HELP'
+              Zed Razor dev commands
+
+              Fast commands:
+                nix run .#zed-help
+                nix run .#zed-test
+                nix run .#zed-sample
+                nix run .#zed-run -- /path/to/blazor/project
+                nix run .#zed-logs
+                nix run .#zed-close
+
+              Full command names:
+                nix run .#zed-razor-check
+                nix run .#zed-razor-build-extension
+                nix run .#zed-razor-run-sample-real-lsp-dev
+                nix run .#zed-razor-run-real-lsp-dev -- /path/to/blazor/project
+                nix run .#zed-razor-run-mock-lsp-dev -- /path/to/blazor/project
+                nix run .#zed-razor-logs
+                nix run .#zed-razor-compare-logs
+                nix run .#zed-razor-close-dev
+
+              Useful environment:
+                ZED_FORK_PATH=/home/declan/Work/zed-fork
+                ZED_RAZOR_TRACE_DIAGNOSTICS=1
+                ZED_RAZOR_ENABLE_CODE_ACTIONS=1
+
+              Inside nix develop this flake adds wrapper commands:
+                zed-help, zed-test, zed-sample, zed-run, zed-mock, zed-logs, zed-close
+              HELP
+            '';
+          };
+
+          test = pkgs.writeShellApplication {
+            name = "zed-test";
+            runtimeInputs = with pkgs; [
+              coreutils
+            ];
+            text = ''
+              "${check}/bin/zed-razor-check"
+              "${buildExtension}/bin/zed-razor-build-extension"
+            '';
+          };
         in
         {
+          default = {
+            type = "app";
+            program = "${help}/bin/zed-help";
+          };
+
+          zed-help = {
+            type = "app";
+            program = "${help}/bin/zed-help";
+          };
+
+          zed-test = {
+            type = "app";
+            program = "${test}/bin/zed-test";
+          };
+
+          zed-build = {
+            type = "app";
+            program = "${buildExtension}/bin/zed-razor-build-extension";
+          };
+
+          zed-close = {
+            type = "app";
+            program = "${closeDev}/bin/zed-razor-close-dev";
+          };
+
+          zed-run = {
+            type = "app";
+            program = "${runReal}/bin/zed-razor-run-real-lsp-dev";
+          };
+
+          zed-sample = {
+            type = "app";
+            program = "${runSampleReal}/bin/zed-razor-run-sample-real-lsp-dev";
+          };
+
+          zed-mock = {
+            type = "app";
+            program = "${runMock}/bin/zed-razor-run-mock-lsp-dev";
+          };
+
+          zed-logs = {
+            type = "app";
+            program = "${logs}/bin/zed-razor-logs";
+          };
+
+          zed-compare-logs = {
+            type = "app";
+            program = "${compareLogs}/bin/zed-razor-compare-logs";
+          };
+
           zed-razor-check = {
             type = "app";
             program = "${check}/bin/zed-razor-check";
@@ -289,6 +385,17 @@
         system:
         let
           pkgs = import nixpkgs { inherit system; };
+          devCommand =
+            name: target:
+            pkgs.writeShellApplication {
+              inherit name;
+              runtimeInputs = with pkgs; [
+                nix
+              ];
+              text = ''
+                exec nix run ".#${target}" -- "$@"
+              '';
+            };
         in
         {
           default = pkgs.mkShell {
@@ -298,7 +405,19 @@
               rustfmt
               nodejs_22
               dotnet-sdk
+              (devCommand "zed-help" "zed-help")
+              (devCommand "zed-test" "zed-test")
+              (devCommand "zed-build" "zed-build")
+              (devCommand "zed-sample" "zed-sample")
+              (devCommand "zed-run" "zed-run")
+              (devCommand "zed-mock" "zed-mock")
+              (devCommand "zed-logs" "zed-logs")
+              (devCommand "zed-compare-logs" "zed-compare-logs")
+              (devCommand "zed-close" "zed-close")
             ];
+            shellHook = ''
+              echo "Zed Razor dev shell commands: zed-help, zed-test, zed-sample, zed-run, zed-logs, zed-close"
+            '';
           };
         }
       );
