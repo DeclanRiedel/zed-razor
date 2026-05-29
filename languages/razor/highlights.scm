@@ -202,6 +202,7 @@
   "at_typeparam"
   "at_namespace"
   "at_preservewhitespace"
+  "at_block"
   "at_lock"
   "at_section"
   "at_at_escape"
@@ -243,9 +244,8 @@
 (boolean_literal) @boolean
 
 (razor_block
-  "at_block" @variable
-  "{" @variable
-  "}" @variable)
+  "{" @keyword
+  "}" @keyword)
 
 [
   "at_implicit"
