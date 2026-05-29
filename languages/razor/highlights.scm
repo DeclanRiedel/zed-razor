@@ -248,6 +248,10 @@
   "{" @embedded
   "}" @embedded)
 
+((razor_block
+  "at_block" @keyword)
+  (#match? @keyword "^@(code|functions)$"))
+
 [
   "at_implicit"
   "at_explicit"
